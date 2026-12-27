@@ -141,6 +141,13 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// Prevent concurrent Room KSP schema writes between Debug and Release tasks
+tasks.configureEach {
+    if (name == "kspReleaseKotlin") {
+        mustRunAfter("kspDebugKotlin")
+    }
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
