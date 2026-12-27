@@ -1,36 +1,44 @@
 package com.northfield.paceband.ui.sheets
 
 import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +47,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -51,7 +60,49 @@ import com.northfield.paceband.platform.CloudSyncState
 import com.northfield.paceband.platform.EntitlementState
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SwissBottomSheet(
+    onDismiss: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    BackHandler(onBack = onDismiss)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.45f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onDismiss,
+            ),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 640.dp)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                ),
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surface,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(horizontal = 20.dp, vertical = 14.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                content = content,
+            )
+        }
+    }
+}
+
 @Composable
 fun ExportPrintSheet(
     isPro: Boolean,
@@ -62,53 +113,47 @@ fun ExportPrintSheet(
     onOpenPaywall: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+    SwissBottomSheet(onDismiss = onDismiss) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("Export & Printable Wrist Band", style = MaterialTheme.typography.headlineSmall)
-            Text(
-                text = "Free tier includes sanitized CSV & clipboard sharing. " +
-                    "Pro unlocks 1:1 waterproof wrist pace-band PDFs.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            FilledTonalButton(
-                onClick = onCopyCsv,
-                modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_copy_csv_button"),
-            ) {
-                Text("Copy Race Splits CSV (Formula-Safe)")
-            }
-            FilledTonalButton(
-                onClick = onShareSummary,
-                modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_share_summary_button"),
-            ) {
-                Text("Share Pace & Fuel Strategy")
-            }
-            HorizontalDivider()
-            Button(
-                onClick = { if (isPro) onPrintWristBand() else onOpenPaywall() },
-                modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_print_wrist_band_button"),
-            ) {
-                Text(if (isPro) "Print 1:1 Wrist Pace-Band PDF" else "Unlock Pro for 1:1 Wrist Pace-Band PDF")
-            }
-            OutlinedButton(
-                onClick = { if (isPro) onPrintCoachBriefing() else onOpenPaywall() },
-                modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_print_coach_button"),
-            ) {
-                Text("Print Coach Briefing PDF (Pro)")
-            }
-            Spacer(modifier = Modifier.height(16.dp))
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("export_close_button"),
+            ) { Text("Done") }
         }
+        Text(
+            text = "Free tier includes sanitized CSV & clipboard sharing. " +
+                "Pro unlocks 1:1 waterproof wrist pace-band PDFs.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FilledTonalButton(
+            onClick = onCopyCsv,
+            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_copy_csv_button"),
+        ) { Text("Copy Race Splits CSV (Formula-Safe)") }
+        FilledTonalButton(
+            onClick = onShareSummary,
+            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_share_summary_button"),
+        ) { Text("Share Pace & Fuel Strategy") }
+        HorizontalDivider()
+        Button(
+            onClick = { if (isPro) onPrintWristBand() else onOpenPaywall() },
+            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_print_wrist_band_button"),
+        ) {
+            Text(if (isPro) "Print 1:1 Wrist Pace-Band PDF" else "Unlock Pro for 1:1 Wrist Pace-Band PDF")
+        }
+        OutlinedButton(
+            onClick = { if (isPro) onPrintCoachBriefing() else onOpenPaywall() },
+            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_print_coach_button"),
+        ) { Text("Print Coach Briefing PDF (Pro)") }
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PaywallSheet(
     entitlement: EntitlementState,
@@ -118,56 +163,43 @@ fun PaywallSheet(
     onToggleProPreview: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+    SwissBottomSheet(onDismiss = onDismiss) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("PaceBand Pro", style = MaterialTheme.typography.headlineSmall)
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("sheet_close_button"),
-                ) {
-                    Text("Done")
-                }
-            }
-            Text(
-                text = "Waterproof 1:1 wrist pace-band PDFs, Gemini 2.5 Flash course & gel scanner, " +
-                    "multi-season VDOT, heat/altitude derating, unlimited plans, and Firestore sync.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            BillingSku.entries.forEach { sku ->
-                SkuCardRow(
-                    sku = sku,
-                    price = entitlement.skuPrices[sku] ?: sku.fallbackPrice,
-                    enabled = activity != null,
-                    onClick = { activity?.let { onPurchase(it, sku) } },
-                )
-            }
-            OutlinedButton(
-                onClick = onRestore,
-                modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("restore_purchases_button"),
-            ) {
-                Text("Restore Google Play Purchases")
-            }
-            HorizontalDivider()
-            ProPreviewSwitchRow(
-                checked = entitlement.isProPreviewEnabled,
-                onCheckedChange = onToggleProPreview,
-                testTag = "pro_preview_switch",
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+            Text("PaceBand Pro", style = MaterialTheme.typography.headlineSmall)
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("sheet_close_button"),
+            ) { Text("Done") }
         }
+        Text(
+            text = "Waterproof 1:1 wrist pace-band PDFs, Gemini 2.5 Flash course & gel scanner, " +
+                "multi-season VDOT, heat/altitude derating, unlimited plans, and Firestore sync.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        BillingSku.entries.forEach { sku ->
+            SkuCardRow(
+                sku = sku,
+                price = entitlement.skuPrices[sku] ?: sku.fallbackPrice,
+                enabled = activity != null,
+                onClick = { activity?.let { onPurchase(it, sku) } },
+            )
+        }
+        OutlinedButton(
+            onClick = onRestore,
+            modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("restore_purchases_button"),
+        ) { Text("Restore Google Play Purchases") }
+        HorizontalDivider()
+        ProPreviewSwitchRow(
+            checked = entitlement.isProPreviewEnabled,
+            onCheckedChange = onToggleProPreview,
+            testTag = "pro_preview_switch",
+        )
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
@@ -233,7 +265,6 @@ private fun ProPreviewSwitchRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsSyncSheet(
     themeMode: ThemeMode,
@@ -253,37 +284,38 @@ fun SettingsSyncSheet(
     onDismiss: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+    SwissBottomSheet(onDismiss = onDismiss) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("Settings & Cloud Sync", style = MaterialTheme.typography.headlineSmall)
-            SettingsAppearanceSection(themeMode, dynamicColor, onSelectTheme, onToggleDynamicColor)
-            ProPreviewSwitchRow(
-                checked = isProPreviewEnabled,
-                onCheckedChange = onToggleProPreview,
-                testTag = "settings_pro_preview_switch",
-            )
-            HorizontalDivider()
-            SettingsCloudSection(isPro, cloudSync, activity, onSignInGoogle, onSyncNow, onSignOut)
-            HorizontalDivider()
-            SettingsBackupSection(onExportJson, onImportJson)
             TextButton(
-                onClick = {
-                    val url = "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pace-band"
-                    runCatching { uriHandler.openUri(url) }
-                },
-                modifier = Modifier.sizeIn(minHeight = 48.dp),
-            ) {
-                Text("Privacy Policy (Northfield Software LTD)")
-            }
-            Spacer(modifier = Modifier.height(16.dp))
+                onClick = onDismiss,
+                modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("settings_close_button"),
+            ) { Text("Done") }
         }
+        SettingsAppearanceSection(themeMode, dynamicColor, onSelectTheme, onToggleDynamicColor)
+        ProPreviewSwitchRow(
+            checked = isProPreviewEnabled,
+            onCheckedChange = onToggleProPreview,
+            testTag = "settings_pro_preview_switch",
+        )
+        HorizontalDivider()
+        SettingsCloudSection(isPro, cloudSync, activity, onSignInGoogle, onSyncNow, onSignOut)
+        HorizontalDivider()
+        SettingsBackupSection(onExportJson, onImportJson)
+        TextButton(
+            onClick = {
+                val url = "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pace-band"
+                runCatching { uriHandler.openUri(url) }
+            },
+            modifier = Modifier.sizeIn(minHeight = 48.dp),
+        ) {
+            Text("Privacy Policy (Northfield Software LTD)")
+        }
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 

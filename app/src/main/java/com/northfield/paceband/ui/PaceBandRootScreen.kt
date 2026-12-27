@@ -81,41 +81,46 @@ fun PaceBandRootScreen(
         }
     }
 
-    Scaffold(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .semantics { testTagsAsResourceId = true }
-            .windowInsetsPadding(WindowInsets.safeDrawing),
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { innerPadding ->
-        if (state.isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
+            .semantics { testTagsAsResourceId = true },
+    ) {
+        Scaffold(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+            containerColor = MaterialTheme.colorScheme.background,
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        ) { innerPadding ->
+            if (state.isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                WorkspaceBody(
+                    state = state,
+                    viewModel = viewModel,
+                    onCopyCsv = {
+                        val csv = viewModel.exportCsvString()
+                        copyToClipboard(context, "PaceBand CSV", csv)
+                        viewModel.postMessage("Copied formula-safe CSV splits to clipboard.")
+                    },
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
+                )
             }
-        } else {
-            WorkspaceBody(
-                state = state,
-                viewModel = viewModel,
-                onCopyCsv = {
-                    val csv = viewModel.exportCsvString()
-                    copyToClipboard(context, "PaceBand CSV", csv)
-                    viewModel.postMessage("Copied formula-safe CSV splits to clipboard.")
-                },
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-            )
         }
-    }
 
-    ActiveDialogsAndSheets(
-        state = state,
-        viewModel = viewModel,
-        context = context,
-        activity = activity,
-    )
+        ActiveDialogsAndSheets(
+            state = state,
+            viewModel = viewModel,
+            context = context,
+            activity = activity,
+        )
+    }
 }
 
 @Composable
