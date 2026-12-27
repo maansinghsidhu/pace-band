@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">PaceBand</string>
     <string name="widget_description">Cuenta regresiva de carrera y zonas de entrenamiento VDOT de hoy</string>
@@ -6,17 +6,14 @@
     <string name="shortcut_vdot_long">Abrir calculífadora de ritmos VDOT</string>
     <string name="shortcut_fuel_short">Línea de Nutrición</string>
     <string name="shortcut_fuel_long">Abrir cronograma de geles y combustible</string>
-
     <string name="pane_splits">Tiempos y Ritmos</string>
     <string name="pane_fuel">Línea de Nutrición</string>
     <string name="pane_vdot">Zonas VDOT</string>
     <string name="pane_ai">Ruta IA</string>
-
     <string name="unit_km">KM</string>
     <string name="unit_mi">MI</string>
     <string name="tier_free">GRATIS</string>
     <string name="tier_pro">PRO</string>
-
     <string name="action_export">Exportar e Imprimir</string>
     <string name="action_settings">Ajustes y Sincronización</string>
     <string name="action_upgrade_pro">Desbloquear Pro</string>
@@ -33,7 +30,6 @@
     <string name="action_sign_in_google">Iniciar sesión con Google</string>
     <string name="action_sign_out">Cerrar sesión</string>
     <string name="action_sync_now">Sincronizar ahora</string>
-
     <string name="split_curve_title">Curva de Ritmo y Elevación Ribbon</string>
     <string name="split_curve_hint">Arrastra los tiradores de Inicio, Mitad o Final para esculpir el split negativo</string>
     <string name="handle_start">Inicio</string>
@@ -42,25 +38,21 @@
     <string name="first_half">1ra Mitad</string>
     <string name="second_half">2da Mitad</string>
     <string name="negative_split_delta">Diferencial</string>
-
     <string name="vdot_calculator_title">Calculadora VDOT de Jack Daniels</string>
     <string name="vdot_zones_title">Zonas de Ritmo de Entrenamiento</string>
     <string name="vdot_progression_title">Progresión VDOT Multitemporada (Pro)</string>
     <string name="vdot_derating_title">Matriz de Corrección por Calor y Altitud (Pro)</string>
     <string name="vdot_save_benchmark">Registrar Test VDOT</string>
-
     <string name="fuel_carbs_hr">Carbos (g/h)</string>
     <string name="fuel_fluid_hr">Líquido (mL/h)</string>
     <string name="fuel_sodium_hr">Sodio (mg/h)</string>
     <string name="fuel_gel_interval">Intervalo de Gel (min)</string>
-
     <string name="ai_title">Escáner IA de Ruta y Geles</string>
     <string name="ai_subtitle">Analiza perfiles de elevación en PDF/imagen o envolturas con Gemini 2.5 Flash</string>
     <string name="ai_pick_image">Elegir Foto de Ruta o Gel</string>
     <string name="ai_pick_pdf">Elegir PDF de Elevación</string>
     <string name="ai_run_demo">Analizar Montaña 50K Demo</string>
     <string name="ai_apply_plan">Aplicar al Plan Activo</string>
-
     <string name="pro_title">PaceBand Pro</string>
     <string name="pro_subtitle">Pulseras 1:1 impermeables, escáner IA, VDOT multitemporada y respaldo en la nube</string>
     <string name="pro_monthly">Mensual — $3.99/mes</string>
@@ -68,11 +60,74 @@
     <string name="pro_lifetime">Acceso Vitalicio — $49.99</string>
     <string name="pro_preview_toggle">Modo Depuración / QA Pro Preview</string>
     <string name="pro_preview_subtitle">Prueba funciones Pro sin Google Play Billing</string>
-
     <string name="settings_title">Ajustes y Nube</string>
     <string name="settings_dynamic_color">Color Dinámico Material You</string>
     <string name="settings_theme_mode">Apariencia</string>
     <string name="settings_backup_export">Exportar Respaldo JSON</string>
     <string name="settings_backup_import">Importar Respaldo JSON</string>
     <string name="settings_privacy_policy">Política de Privacidad</string>
-<string name="action_plan_short">Plan</string><string name="action_done">Hecho</string><string name="action_delete">Eliminar</string><string name="action_create">Crear</string><string name="action_select">Seleccionar</string><string name="action_delete_active_plan">Eliminar Plan Activo</string><string name="dialog_delete_plan_title">¿Eliminar plan de carrera?</string><string name="dialog_delete_plan_body">¿Eliminar "%1$s" y sus puntos de control de ritmos y nutrición de este dispositivo?</string><string name="msg_copied_csv">Se han copiado los splits CSV seguros para fórmulas al portapapeles.</string><string name="share_strategy_chooser">Compartir estrategia PaceBand</string><string name="splits_empty_hint">Crea o selecciona un plan de carrera para inspeccionar los puntos de control por kilómetro o milla.</string><string name="splits_goal_finish_fmt">META · %1$s</string><string name="splits_vdot_climb_fmt">VDOT %1$s · +%2$dm desnivel</string><string name="splits_col_grade">PEND</string><string name="splits_col_pace_gap">RITMO / GAP</string><string name="splits_col_elapsed">TIEMPO</string><string name="splits_gap_fmt">GAP %1$s</string><string name="splits_fuel_cue_fmt">NUTRICIÓN @ %1$dm · %2$s (%3$dg carbos, %4$dmg Na)</string><string name="split_curve_band_header">CINTA DE CURVA DE RITMO</string><string name="split_half_comparison_fmt">1ra %1$s -&amp;gt; 2da %2$s</string><string name="split_avg_pace_fmt">PROM %1$s</string><string name="split_delta_fmt">Diferencial %1$s</string><string name="split_curve_cd">Lienzo interactivo de curva de ritmo negativo y perfil de elevación</string><string name="fuel_empty_hint">Selecciona un plan de carrera para crear tu cronograma de geles de carbohidratos, líquidos y sodio.</string><string name="fuel_targets_header">OBJETIVOS DE NUTRICIÓN HORARIA</string><string name="fuel_totals_fmt">%1$dg Carbos · %2$dmL · %3$dmg Na</string><string name="fuel_cues_caffeine_fmt">%1$d avisos de ingesta · %2$dmg cafeína total</string><string name="fuel_cho_fmt">%1$dg CHO</string><string name="fuel_water_sodium_fmt">%1$dmL · %2$dmg</string><string name="vdot_total_min">Min Totales</string><string name="vdot_sec">Seg</string><string name="vdot_calculate_zones">Calcular Zonas</string><string name="vdot_apply_goal">Aplicar al Objetivo</string><string name="vdot_jack_daniels_label">VDOT JACK DANIELS</string><string name="vdot_progression_header">PROGRESIÓN VDOT DE TEMPORADA</string><string name="vdot_progression_locked">Desbloquea Pro para graficar la progresión VDOT multitemporada de todas tus carreras.</string><string name="vdot_progression_empty">Registra al menos 2 marcas de carrera para graficar tu curva de progresión.</string><string name="vdot_benchmark_row_fmt">%1$s: VDOT %2$s (%3$s)</string><string name="vdot_derating_header">CORRECCIÓN POR CALOR Y ALTITUD</string><string name="vdot_derating_locked">Pro ajusta el ritmo y la hidratación para calor (&amp;gt;15°C) y altitud (&amp;gt;1000m) el día de la carrera.</string><string name="vdot_derated_result_fmt">Ritmo Ajustado: %1$s (+%2$s%%, +%3$dmL/h)</string><string name="vdot_time_trial_fmt">Contrarreloj %1$s</string><string name="ai_default_notes">Carrera de montaña 50K con subida final y geles isotónicos de 30g</string><string name="ai_notes_label">Notas de Ruta / Geles</string><string name="ai_km_marker_fmt">KM %1$s · %2$s</string><string name="ai_targets_summary_fmt">%1$s · %2$dg/h · %3$dmL/h · %4$dmg/h</string><string name="export_sheet_subtitle">La versión gratuita incluye CSV desinfectado y uso compartido. Pro desbloquea bandas de muñeca 1:1 impermeables.</string><string name="export_copy_csv_full">Copiar CSV de Splits de Carrera (Seguro para fórmulas)</string><string name="export_share_strategy_full">Compartir Estrategia de Ritmo y Nutrición</string><string name="export_unlock_wrist_band">Desbloquear Pro para PDF de Pulsera 1:1</string><string name="settings_cloud_sync_header">Sincronización en la Nube (Pro)</string><string name="settings_signed_in_fmt">Conectado: %1$s</string><string name="settings_not_signed_in" formatted="false">No conectado (100% sin conexión)</string><string name="settings_backup_header">Respaldo Local JSON</string><string name="msg_backup_exported">Respaldo JSON exportado.</string><string name="msg_backup_export_failed_fmt">Error al exportar respaldo: %1$s</string><string name="msg_backup_import_rejected">Importación rechazada: el archivo supera 1 MB o no se pudo leer.</string><string name="dialog_new_plan_default_name">Maratón de Otoño 42.2K</string><string name="dialog_race_name_label">Nombre de la Carrera</string><string name="dialog_strategy_name_fmt">Estrategia %1$s</string><string name="widget_goal_vdot_fmt">Objetivo %1$s · VDOT %2$s</string><string name="widget_zone_easy">SUAVE</string><string name="widget_zone_thresh">UMBRAL</string><string name="widget_zone_intvl">SERIES</string></resources>
+    <string name="action_plan_short">Plan</string>
+    <string name="action_done">Hecho</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_create">Crear</string>
+    <string name="action_select">Seleccionar</string>
+    <string name="action_delete_active_plan">Eliminar Plan Activo</string>
+    <string name="dialog_delete_plan_title">¿Eliminar plan de carrera?</string>
+    <string name="dialog_delete_plan_body">¿Eliminar \"%1$s\" y sus puntos de control de ritmos y nutrición de este dispositivo?</string>
+    <string name="msg_copied_csv">Se han copiado los splits CSV seguros para fórmulas al portapapeles.</string>
+    <string name="share_strategy_chooser">Compartir estrategia PaceBand</string>
+    <string name="splits_empty_hint">Crea o selecciona un plan de carrera para inspeccionar los puntos de control por kilómetro o milla.</string>
+    <string name="splits_goal_finish_fmt">META · %1$s</string>
+    <string name="splits_vdot_climb_fmt">VDOT %1$s · +%2$dm desnivel</string>
+    <string name="splits_col_grade">PEND</string>
+    <string name="splits_col_pace_gap">RITMO / GAP</string>
+    <string name="splits_col_elapsed">TIEMPO</string>
+    <string name="splits_gap_fmt">GAP %1$s</string>
+    <string name="splits_fuel_cue_fmt">NUTRICIÓN @ %1$dm · %2$s (%3$dg carbos, %4$dmg Na)</string>
+    <string name="split_curve_band_header">CINTA DE CURVA DE RITMO</string>
+    <string name="split_half_comparison_fmt">1ra %1$s -&gt; 2da %2$s</string>
+    <string name="split_avg_pace_fmt">PROM %1$s</string>
+    <string name="split_delta_fmt">Diferencial %1$s</string>
+    <string name="split_curve_cd">Lienzo interactivo de curva de ritmo negativo y perfil de elevación</string>
+    <string name="fuel_empty_hint">Selecciona un plan de carrera para crear tu cronograma de geles de carbohidratos, líquidos y sodio.</string>
+    <string name="fuel_targets_header">OBJETIVOS DE NUTRICIÓN HORARIA</string>
+    <string name="fuel_totals_fmt">%1$dg Carbos · %2$dmL · %3$dmg Na</string>
+    <string name="fuel_cues_caffeine_fmt">%1$d avisos de ingesta · %2$dmg cafeína total</string>
+    <string name="fuel_cho_fmt">%1$dg CHO</string>
+    <string name="fuel_water_sodium_fmt">%1$dmL · %2$dmg</string>
+    <string name="vdot_total_min">Min Totales</string>
+    <string name="vdot_sec">Seg</string>
+    <string name="vdot_calculate_zones">Calcular Zonas</string>
+    <string name="vdot_apply_goal">Aplicar al Objetivo</string>
+    <string name="vdot_jack_daniels_label">VDOT JACK DANIELS</string>
+    <string name="vdot_progression_header">PROGRESIÓN VDOT DE TEMPORADA</string>
+    <string name="vdot_progression_locked">Desbloquea Pro para graficar la progresión VDOT multitemporada de todas tus carreras.</string>
+    <string name="vdot_progression_empty">Registra al menos 2 marcas de carrera para graficar tu curva de progresión.</string>
+    <string name="vdot_benchmark_row_fmt">%1$s: VDOT %2$s (%3$s)</string>
+    <string name="vdot_derating_header">CORRECCIÓN POR CALOR Y ALTITUD</string>
+    <string name="vdot_derating_locked">Pro ajusta el ritmo y la hidratación para calor (&gt;15°C) y altitud (&gt;1000m) el día de la carrera.</string>
+    <string name="vdot_derated_result_fmt">Ritmo Ajustado: %1$s (+%2$s%%, +%3$dmL/h)</string>
+    <string name="vdot_time_trial_fmt">Contrarreloj %1$s</string>
+    <string name="ai_default_notes">Carrera de montaña 50K con subida final y geles isotónicos de 30g</string>
+    <string name="ai_notes_label">Notas de Ruta / Geles</string>
+    <string name="ai_km_marker_fmt">KM %1$s · %2$s</string>
+    <string name="ai_targets_summary_fmt">%1$s · %2$dg/h · %3$dmL/h · %4$dmg/h</string>
+    <string name="export_sheet_subtitle">La versión gratuita incluye CSV desinfectado y uso compartido. Pro desbloquea bandas de muñeca 1:1 impermeables.</string>
+    <string name="export_copy_csv_full">Copiar CSV de Splits de Carrera (Seguro para fórmulas)</string>
+    <string name="export_share_strategy_full">Compartir Estrategia de Ritmo y Nutrición</string>
+    <string name="export_unlock_wrist_band">Desbloquear Pro para PDF de Pulsera 1:1</string>
+    <string name="settings_cloud_sync_header">Sincronización en la Nube (Pro)</string>
+    <string name="settings_signed_in_fmt">Conectado: %1$s</string>
+    <string name="settings_not_signed_in" formatted="false">No conectado (100% sin conexión)</string>
+    <string name="settings_backup_header">Respaldo Local JSON</string>
+    <string name="msg_backup_exported">Respaldo JSON exportado.</string>
+    <string name="msg_backup_export_failed_fmt">Error al exportar respaldo: %1$s</string>
+    <string name="msg_backup_import_rejected">Importación rechazada: el archivo supera 1 MB o no se pudo leer.</string>
+    <string name="dialog_new_plan_default_name">Maratón de Otoño 42.2K</string>
+    <string name="dialog_race_name_label">Nombre de la Carrera</string>
+    <string name="dialog_strategy_name_fmt">Estrategia %1$s</string>
+    <string name="widget_goal_vdot_fmt">Objetivo %1$s · VDOT %2$s</string>
+    <string name="widget_zone_easy">SUAVE</string>
+    <string name="widget_zone_thresh">UMBRAL</string>
+    <string name="widget_zone_intvl">SERIES</string>
+</resources>
