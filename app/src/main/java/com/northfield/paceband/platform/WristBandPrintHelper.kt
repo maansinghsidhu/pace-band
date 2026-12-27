@@ -24,47 +24,32 @@ import com.northfield.paceband.domain.VdotEngine
 import java.io.FileOutputStream
 import kotlin.math.abs
 
-object WristBandPrintHelper {
-    fun printWristBandPdf(
-        activity: Activity,
-        planName: String,
-        targetTimeSeconds: Long,
-        vdot: Double,
-        useMetric: Boolean,
-        splitSummary: SplitPlanSummary,
-        fuelEvents: List<ComputedFuelEvent>,
-        isCoachBriefing: Boolean = false,
-    ): Boolean {
-        val printManager = activity.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return false
-        val jobName = if (isCoachBriefing) {
-            "PaceBand Coach Sheet - $planName"
-        } else {
-            "PaceBand 1-1 Wrist Strip - $planName"
-        }
+data class WristBandPrintRequest(
+    val planName: String,
+    val targetTimeSeconds: Long,
+    val vdot: Double,
+    val useMetric: Boolean,
+    val splitSummary: SplitPlanSummary,
+    val fuelEvents: List<ComputedFuelEvent>,
+    val isCoachBriefing: Boolean = false,
+)
 
-        val adapter = PaceBandPdfAdapter(
-            context = activity,
-            planName = planName,
-            targetTimeSeconds = targetTimeSeconds,
-            vdot = vdot,
-            useMetric = useMetric,
-            splitSummary = splitSummary,
-            fuelEvents = fuelEvents,
-            isCoachBriefing = isCoachBriefing,
-        )
+object WristBandPrintHelper {
+    fun printWristBandPdf(activity: Activity, request: WristBandPrintRequest): Boolean {
+        val printManager = activity.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return false
+        val jobName = if (request.isCoachBriefing) {
+            "PaceBand Coach Sheet - ${request.planName}"
+        } else {
+            "PaceBand 1-1 Wrist Strip - ${request.planName}"
+        }
+        val adapter = PaceBandPdfAdapter(activity, request)
         printManager.print(jobName, adapter, PrintAttributes.Builder().build())
         return true
     }
 
     private class PaceBandPdfAdapter(
         private val context: Context,
-        private val planName: String,
-        private val targetTimeSeconds: Long,
-        private val vdot: Double,
-        private val useMetric: Boolean,
-        private val splitSummary: SplitPlanSummary,
-        private val fuelEvents: List<ComputedFuelEvent>,
-        private val isCoachBriefing: Boolean,
+        private val request: WristBandPrintRequest,
     ) : PrintDocumentAdapter() {
 
         private var pdfDocument: PrintedPdfDocument? = null
@@ -144,30 +129,26 @@ object WristBandPrintHelper {
             }
 
             val margin = 32f
-            val stripWidth = if (isCoachBriefing) canvas.width - margin * 2 else 195f
-            val unitLabel = if (useMetric) "KM" else "MI"
+            val stripWidth = if (request.isCoachBriefing) canvas.width - margin * 2 else 195f
+            val unitLabel = if (request.useMetric) "KM" else "MI"
+            val title = if (request.isCoachBriefing) {
+                "PACEBAND COACH BRIEFING // ${request.planName}"
+            } else {
+                "PACEBAND 1:1 WRIST STRIP"
+            }
+            val goalTxt = UnitFormatters.formatDuration(request.targetTimeSeconds)
+            val vdotTxt = UnitFormatters.formatDecimal(request.vdot, 1)
+            val deltaTxt = UnitFormatters.formatSignedDuration(request.splitSummary.negativeSplitDeltaSeconds)
 
-            canvas.drawText(
-                if (isCoachBriefing) "PACEBAND COACH BRIEFING // $planName" else "PACEBAND 1:1 WRIST STRIP",
-                margin,
-                margin,
-                titlePaint,
-            )
-            canvas.drawText(
-                "GOAL ${UnitFormatters.formatDuration(targetTimeSeconds)} | VDOT ${UnitFormatters.formatDecimal(vdot, 1)} | " +
-                    "DELTA ${UnitFormatters.formatSignedDuration(splitSummary.negativeSplitDeltaSeconds)}",
-                margin,
-                margin + 16f,
-                bodyPaint,
-            )
+            canvas.drawText(title, margin, margin, titlePaint)
+            canvas.drawText("GOAL $goalTxt | VDOT $vdotTxt | DELTA $deltaTxt", margin, margin + 16f, bodyPaint)
 
             val boxTop = margin + 26f
             val rowHeight = 14f
             val maxRows = ((canvas.height - boxTop - 40f) / rowHeight).toInt().coerceAtLeast(8)
-            val rows = splitSummary.checkpoints.take(maxRows)
+            val rows = request.splitSummary.checkpoints.take(maxRows)
             val boxBottom = boxTop + (rows.size + 1) * rowHeight + 8f
 
-            // Tyvek cut-line around 1:1 wrist strip
             canvas.drawRect(margin - 6f, boxTop - 6f, margin + stripWidth + 6f, boxBottom + 6f, cutLinePaint)
             canvas.drawRect(margin, boxTop, margin + stripWidth, boxBottom, borderPaint)
 
@@ -176,18 +157,15 @@ object WristBandPrintHelper {
             y += rowHeight
 
             rows.forEach { cp ->
-                val marker = if (useMetric) {
+                val marker = if (request.useMetric) {
                     UnitFormatters.formatDecimal(cp.cumulativeDistanceMeters / 1000.0, 1)
                 } else {
                     UnitFormatters.formatDecimal(cp.cumulativeDistanceMeters / VdotEngine.METERS_PER_MILE, 1)
                 }
-                val fuelCue = findFuelCue(cp, fuelEvents, useMetric)
-                val line = "%-4s %-6s %-8s %s".format(
-                    marker,
-                    UnitFormatters.formatPaceShort(cp.targetPaceSecPerKm, useMetric),
-                    UnitFormatters.formatDuration(cp.cumulativeSeconds),
-                    fuelCue,
-                )
+                val fuelCue = findFuelCue(cp, request.fuelEvents, request.useMetric)
+                val pace = UnitFormatters.formatPaceShort(cp.targetPaceSecPerKm, request.useMetric)
+                val dur = UnitFormatters.formatDuration(cp.cumulativeSeconds)
+                val line = "%-4s %-6s %-8s %s".format(marker, pace, dur, fuelCue)
                 canvas.drawText(line, margin + 6f, y, if (fuelCue.isNotEmpty()) accentPaint else bodyPaint)
                 y += rowHeight
             }
@@ -200,8 +178,11 @@ object WristBandPrintHelper {
         ): String {
             val tol = if (useMetric) 500.0 else 805.0
             val hit = fuelEvents.firstOrNull { abs(it.distanceMarkerMeters - cp.cumulativeDistanceMeters) <= tol }
-                ?: return ""
-            return if (hit.caffeineMg > 0) "GEL+CAF" else "GEL ${hit.carbsGrams}g"
+            return when {
+                hit == null -> ""
+                hit.caffeineMg > 0 -> "GEL+CAF"
+                else -> "GEL ${hit.carbsGrams}g"
+            }
         }
     }
 }

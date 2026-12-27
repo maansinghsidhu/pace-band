@@ -78,55 +78,76 @@ object SplitCurveEngine {
         val rawCount = ceil(totalDistance / unitMeters).toInt().coerceIn(1, 500)
         val profile = normalizeElevationProfile(config.elevationProfileMeters, rawCount + 1)
 
-        val segmentDistances = DoubleArray(rawCount)
+        val prep = prepareSegmentInputs(config, totalDistance, unitMeters, rawCount, profile)
+        val basePaceSecPerKm = solveBasePace(targetSeconds, prep)
+        val build = buildCheckpoints(totalDistance, targetSeconds, profile, prep, basePaceSecPerKm)
+
+        val secondHalfSec = (targetSeconds - build.firstHalfSec).coerceAtLeast(0L)
+        return SplitPlanSummary(
+            checkpoints = build.checkpoints,
+            averagePaceSecPerKm = targetSeconds / (totalDistance / 1000.0),
+            firstHalfSeconds = build.firstHalfSec,
+            secondHalfSeconds = secondHalfSec,
+            negativeSplitDeltaSeconds = secondHalfSec - build.firstHalfSec,
+            totalElevationGainMeters = prep.totalGain,
+        )
+    }
+
+    private fun prepareSegmentInputs(
+        config: SplitCurveConfig,
+        totalDistance: Double,
+        unitMeters: Double,
+        rawCount: Int,
+        profile: List<Double>,
+    ): SegmentInputs {
+        val distances = DoubleArray(rawCount)
         val grades = DoubleArray(rawCount)
-        val gapMultipliers = DoubleArray(rawCount)
+        val gapMults = DoubleArray(rawCount)
         val curveDeltas = DoubleArray(rawCount)
         val elevGains = DoubleArray(rawCount)
-
         var covered = 0.0
         var totalGain = 0.0
-        for (i in 0 until rawCount) {
-            val segDist = if (i == rawCount - 1) {
-                (totalDistance - covered).coerceAtLeast(1.0)
-            } else {
-                unitMeters
-            }
-            covered += segDist
-            segmentDistances[i] = segDist
 
-            val elevStart = profile[i]
-            val elevEnd = profile[i + 1]
-            val elevDelta = elevEnd - elevStart
+        for (i in 0 until rawCount) {
+            val segDist = if (i == rawCount - 1) (totalDistance - covered).coerceAtLeast(1.0) else unitMeters
+            covered += segDist
+            distances[i] = segDist
+            val elevDelta = profile[i + 1] - profile[i]
             if (elevDelta > 0.0) totalGain += elevDelta
             elevGains[i] = elevDelta
-
             val gradeFrac = (elevDelta / segDist).coerceIn(-0.35, 0.35)
             grades[i] = gradeFrac * 100.0
-            gapMultipliers[i] = slopeCostFactor(gradeFrac)
-
+            gapMults[i] = slopeCostFactor(gradeFrac)
             val progress = (covered - segDist * 0.5) / totalDistance
             curveDeltas[i] = curveDeltaSecPerKm(
-                progress = progress,
-                earlyDelta = config.earlyDeltaSecPerKm,
-                midDelta = config.midDeltaSecPerKm,
-                lateDelta = config.lateDeltaSecPerKm,
+                progress,
+                config.earlyDeltaSecPerKm,
+                config.midDeltaSecPerKm,
+                config.lateDeltaSecPerKm,
             )
         }
+        return SegmentInputs(distances, grades, gapMults, curveDeltas, elevGains, totalGain)
+    }
 
-        // Solve base flat-equivalent pace so sum(segmentDuration) == targetSeconds.
-        // duration_i = (segDist_i / 1000.0) * ((basePace + curveDelta_i) * gapMult_i)
+    private fun solveBasePace(targetSeconds: Long, prep: SegmentInputs): Double {
         var weightedKmSum = 0.0
         var curveOffsetSeconds = 0.0
-        for (i in 0 until rawCount) {
-            val km = segmentDistances[i] / 1000.0
-            weightedKmSum += km * gapMultipliers[i]
-            curveOffsetSeconds += km * curveDeltas[i] * gapMultipliers[i]
+        for (i in prep.distances.indices) {
+            val km = prep.distances[i] / 1000.0
+            weightedKmSum += km * prep.gapMults[i]
+            curveOffsetSeconds += km * prep.curveDeltas[i] * prep.gapMults[i]
         }
+        return ((targetSeconds.toDouble() - curveOffsetSeconds) / weightedKmSum).coerceIn(130.0, 900.0)
+    }
 
-        val basePaceSecPerKm = ((targetSeconds.toDouble() - curveOffsetSeconds) / weightedKmSum)
-            .coerceIn(130.0, 900.0)
-
+    private fun buildCheckpoints(
+        totalDistance: Double,
+        targetSeconds: Long,
+        profile: List<Double>,
+        prep: SegmentInputs,
+        basePaceSecPerKm: Double,
+    ): BuiltCheckpoints {
+        val rawCount = prep.distances.size
         val checkpoints = ArrayList<ComputedSplitCheckpoint>(rawCount)
         var cumDistance = 0.0
         var cumSeconds = 0L
@@ -134,9 +155,9 @@ object SplitCurveEngine {
         val halfDistance = totalDistance * 0.5
 
         for (i in 0 until rawCount) {
-            val segDist = segmentDistances[i]
-            val gapPace = (basePaceSecPerKm + curveDeltas[i]).coerceIn(120.0, 960.0)
-            val targetPace = (gapPace * gapMultipliers[i]).coerceIn(120.0, 1_400.0)
+            val segDist = prep.distances[i]
+            val gapPace = (basePaceSecPerKm + prep.curveDeltas[i]).coerceIn(120.0, 960.0)
+            val targetPace = (gapPace * prep.gapMults[i]).coerceIn(120.0, 1_400.0)
             val rawDuration = (segDist / 1000.0) * targetPace
 
             val prevCum = cumSeconds
@@ -146,7 +167,6 @@ object SplitCurveEngine {
                 (cumSeconds + rawDuration.roundToLong()).coerceAtLeast(cumSeconds + 1L)
             }
             val splitSec = (nextCum - prevCum).coerceAtLeast(1L)
-
             val prevDist = cumDistance
             cumDistance += segDist
             cumSeconds = nextCum
@@ -163,38 +183,45 @@ object SplitCurveEngine {
                 segmentDistanceMeters = segDist,
                 cumulativeDistanceMeters = cumDistance,
                 elevationMeters = profile[i + 1],
-                elevationGainMeters = elevGains[i],
-                gradePercent = grades[i],
+                elevationGainMeters = prep.elevGains[i],
+                gradePercent = prep.grades[i],
                 gapPaceSecPerKm = gapPace,
                 targetPaceSecPerKm = targetPace,
                 splitDurationSeconds = splitSec,
                 cumulativeSeconds = cumSeconds,
             )
         }
-
-        val secondHalfSec = (targetSeconds - firstHalfSec).coerceAtLeast(0L)
-        return SplitPlanSummary(
-            checkpoints = checkpoints,
-            averagePaceSecPerKm = targetSeconds / (totalDistance / 1000.0),
-            firstHalfSeconds = firstHalfSec,
-            secondHalfSeconds = secondHalfSec,
-            negativeSplitDeltaSeconds = secondHalfSec - firstHalfSec,
-            totalElevationGainMeters = totalGain,
-        )
+        return BuiltCheckpoints(checkpoints, firstHalfSec)
     }
 
     fun normalizeElevationProfile(raw: List<Double>, targetSize: Int): List<Double> {
-        if (targetSize <= 1) return listOf(raw.firstOrNull() ?: 50.0)
-        if (raw.isEmpty()) return List(targetSize) { 50.0 }
-        if (raw.size == 1) return List(targetSize) { raw.first() }
-        if (raw.size == targetSize) return raw
-
-        return List(targetSize) { idx ->
-            val pos = idx.toDouble() / (targetSize - 1) * (raw.size - 1)
-            val low = pos.toInt().coerceIn(0, raw.size - 1)
-            val high = (low + 1).coerceIn(0, raw.size - 1)
-            val frac = pos - low
-            raw[low] * (1.0 - frac) + raw[high] * frac
+        val result = when {
+            targetSize <= 1 -> listOf(raw.firstOrNull() ?: 50.0)
+            raw.isEmpty() -> List(targetSize) { 50.0 }
+            raw.size == 1 -> List(targetSize) { raw.first() }
+            raw.size == targetSize -> raw
+            else -> List(targetSize) { idx ->
+                val pos = idx.toDouble() / (targetSize - 1) * (raw.size - 1)
+                val low = pos.toInt().coerceIn(0, raw.size - 1)
+                val high = (low + 1).coerceIn(0, raw.size - 1)
+                val frac = pos - low
+                raw[low] * (1.0 - frac) + raw[high] * frac
+            }
         }
+        return result
     }
+
+    private class SegmentInputs(
+        val distances: DoubleArray,
+        val grades: DoubleArray,
+        val gapMults: DoubleArray,
+        val curveDeltas: DoubleArray,
+        val elevGains: DoubleArray,
+        val totalGain: Double,
+    )
+
+    private class BuiltCheckpoints(
+        val checkpoints: List<ComputedSplitCheckpoint>,
+        val firstHalfSec: Long,
+    )
 }

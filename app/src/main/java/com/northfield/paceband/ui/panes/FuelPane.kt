@@ -59,7 +59,6 @@ fun FuelPane(
                 onCopyCsv = onCopyCsv,
             )
         }
-
         items(fuelSummary.events, key = { it.triggerMinute }) { event ->
             FuelTimelineItemCard(event = event, useMetric = useMetric)
         }
@@ -82,33 +81,7 @@ private fun FuelControlsCard(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("HOURLY FUEL TARGETS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
-                    text = "${summary.totalCarbsGrams}g Carbs · ${summary.totalFluidMl}mL · ${summary.totalSodiumMg}mg Na",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.testTag("fuel_totals_summary"),
-                )
-                Text(
-                    text = "${summary.gelCount} intake cues · ${summary.totalCaffeineMg}mg total caffeine",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.tertiary,
-                )
-            }
-            FilledTonalButton(
-                onClick = onCopyCsv,
-                modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("fuel_copy_csv_button"),
-            ) {
-                Text("Copy CSV")
-            }
-        }
-
+        FuelControlsHeader(summary = summary, onCopyCsv = onCopyCsv)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -118,10 +91,20 @@ private fun FuelControlsCard(
                 valueText = "${plan.carbGramsPerHour}g",
                 tagPrefix = "fuel_carbs",
                 onMinus = {
-                    onUpdateFuelTargets(plan.carbGramsPerHour - 5, plan.fluidMlPerHour, plan.sodiumMgPerHour, plan.gelIntervalMinutes)
+                    onUpdateFuelTargets(
+                        plan.carbGramsPerHour - 5,
+                        plan.fluidMlPerHour,
+                        plan.sodiumMgPerHour,
+                        plan.gelIntervalMinutes,
+                    )
                 },
                 onPlus = {
-                    onUpdateFuelTargets(plan.carbGramsPerHour + 5, plan.fluidMlPerHour, plan.sodiumMgPerHour, plan.gelIntervalMinutes)
+                    onUpdateFuelTargets(
+                        plan.carbGramsPerHour + 5,
+                        plan.fluidMlPerHour,
+                        plan.sodiumMgPerHour,
+                        plan.gelIntervalMinutes,
+                    )
                 },
             )
             FuelStepperBox(
@@ -129,10 +112,20 @@ private fun FuelControlsCard(
                 valueText = "${plan.fluidMlPerHour}mL",
                 tagPrefix = "fuel_fluid",
                 onMinus = {
-                    onUpdateFuelTargets(plan.carbGramsPerHour, plan.fluidMlPerHour - 50, plan.sodiumMgPerHour, plan.gelIntervalMinutes)
+                    onUpdateFuelTargets(
+                        plan.carbGramsPerHour,
+                        plan.fluidMlPerHour - 50,
+                        plan.sodiumMgPerHour,
+                        plan.gelIntervalMinutes,
+                    )
                 },
                 onPlus = {
-                    onUpdateFuelTargets(plan.carbGramsPerHour, plan.fluidMlPerHour + 50, plan.sodiumMgPerHour, plan.gelIntervalMinutes)
+                    onUpdateFuelTargets(
+                        plan.carbGramsPerHour,
+                        plan.fluidMlPerHour + 50,
+                        plan.sodiumMgPerHour,
+                        plan.gelIntervalMinutes,
+                    )
                 },
             )
             FuelStepperBox(
@@ -140,10 +133,20 @@ private fun FuelControlsCard(
                 valueText = "${plan.sodiumMgPerHour}mg",
                 tagPrefix = "fuel_sodium",
                 onMinus = {
-                    onUpdateFuelTargets(plan.carbGramsPerHour, plan.fluidMlPerHour, plan.sodiumMgPerHour - 50, plan.gelIntervalMinutes)
+                    onUpdateFuelTargets(
+                        plan.carbGramsPerHour,
+                        plan.fluidMlPerHour,
+                        plan.sodiumMgPerHour - 50,
+                        plan.gelIntervalMinutes,
+                    )
                 },
                 onPlus = {
-                    onUpdateFuelTargets(plan.carbGramsPerHour, plan.fluidMlPerHour, plan.sodiumMgPerHour + 50, plan.gelIntervalMinutes)
+                    onUpdateFuelTargets(
+                        plan.carbGramsPerHour,
+                        plan.fluidMlPerHour,
+                        plan.sodiumMgPerHour + 50,
+                        plan.gelIntervalMinutes,
+                    )
                 },
             )
             FuelStepperBox(
@@ -151,12 +154,59 @@ private fun FuelControlsCard(
                 valueText = "${plan.gelIntervalMinutes}m",
                 tagPrefix = "fuel_interval",
                 onMinus = {
-                    onUpdateFuelTargets(plan.carbGramsPerHour, plan.fluidMlPerHour, plan.sodiumMgPerHour, plan.gelIntervalMinutes - 5)
+                    onUpdateFuelTargets(
+                        plan.carbGramsPerHour,
+                        plan.fluidMlPerHour,
+                        plan.sodiumMgPerHour,
+                        plan.gelIntervalMinutes - 5,
+                    )
                 },
                 onPlus = {
-                    onUpdateFuelTargets(plan.carbGramsPerHour, plan.fluidMlPerHour, plan.sodiumMgPerHour, plan.gelIntervalMinutes + 5)
+                    onUpdateFuelTargets(
+                        plan.carbGramsPerHour,
+                        plan.fluidMlPerHour,
+                        plan.sodiumMgPerHour,
+                        plan.gelIntervalMinutes + 5,
+                    )
                 },
             )
+        }
+    }
+}
+
+@Composable
+private fun FuelControlsHeader(
+    summary: FuelPlanSummary,
+    onCopyCsv: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "HOURLY FUEL TARGETS",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = "${summary.totalCarbsGrams}g Carbs · ${summary.totalFluidMl}mL · ${summary.totalSodiumMg}mg Na",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag("fuel_totals_summary"),
+            )
+            Text(
+                text = "${summary.gelCount} intake cues · ${summary.totalCaffeineMg}mg total caffeine",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+        }
+        FilledTonalButton(
+            onClick = onCopyCsv,
+            modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("fuel_copy_csv_button"),
+        ) {
+            Text("Copy CSV")
         }
     }
 }
@@ -203,6 +253,8 @@ private fun FuelTimelineItemCard(
     event: ComputedFuelEvent,
     useMetric: Boolean,
 ) {
+    val timeTxt = UnitFormatters.formatDuration(event.triggerMinute * 60L)
+    val distTxt = UnitFormatters.formatDistance(event.distanceMarkerMeters, useMetric)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -214,15 +266,11 @@ private fun FuelTimelineItemCard(
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = "+${UnitFormatters.formatDuration(event.triggerMinute * 60L)} · ${UnitFormatters.formatDistance(event.distanceMarkerMeters, useMetric)}",
+                text = "+$timeTxt · $distTxt",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
-            Text(
-                text = event.label,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            Text(event.label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
             Text(
                 text = event.notes,
                 style = MaterialTheme.typography.bodySmall,
@@ -230,8 +278,16 @@ private fun FuelTimelineItemCard(
             )
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text("${event.carbsGrams}g CHO", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.tertiary)
-            Text("${event.fluidMl}mL · ${event.sodiumMg}mg", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            Text(
+                text = "${event.carbsGrams}g CHO",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+            Text(
+                text = "${event.fluidMl}mL · ${event.sodiumMg}mg",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary,
+            )
         }
     }
 }

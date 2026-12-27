@@ -177,7 +177,9 @@ class RacePlanRepository(
     ): Result<RacePlanEntity> {
         val currentCount = dao.getRacePlanCount()
         if (!isPro && currentCount >= FREE_PLAN_LIMIT) {
-            return Result.failure(IllegalStateException("Free tier allows up to $FREE_PLAN_LIMIT race plans. Upgrade to Pro for unlimited plans."))
+            return Result.failure(
+                IllegalStateException("Free tier allows up to $FREE_PLAN_LIMIT plans. Upgrade to Pro for unlimited."),
+            )
         }
         val now = System.currentTimeMillis()
         val plan = RacePlanEntity(

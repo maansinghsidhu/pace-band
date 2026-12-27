@@ -42,6 +42,15 @@ data class PaceBandBackupPayload(
     val benchmarks: List<BackupBenchmarkDto> = emptyList(),
 )
 
+data class ShareStrategyInput(
+    val planName: String,
+    val vdot: Double,
+    val targetTimeSeconds: Long,
+    val useMetric: Boolean,
+    val splitSummary: SplitPlanSummary,
+    val fuelSummary: FuelPlanSummary,
+)
+
 object ExportSanitizer {
     const val MAX_IMPORT_BYTES = 512 * 1024 // 512 KB cap
     const val MAX_PLANS_IMPORT = 100
@@ -110,27 +119,21 @@ object ExportSanitizer {
         return sb.toString()
     }
 
-    fun exportShareSummary(
-        planName: String,
-        vdot: Double,
-        targetTimeSeconds: Long,
-        useMetric: Boolean,
-        splitSummary: SplitPlanSummary,
-        fuelSummary: FuelPlanSummary,
-    ): String = buildString {
-        appendLine("PaceBand Strategy: $planName")
-        appendLine("Goal: ${UnitFormatters.formatDuration(targetTimeSeconds)} | VDOT ${UnitFormatters.formatDecimal(vdot, 1)}")
+    fun exportShareSummary(input: ShareStrategyInput): String = buildString {
+        val goalStr = UnitFormatters.formatDuration(input.targetTimeSeconds)
+        val vdotStr = UnitFormatters.formatDecimal(input.vdot, 1)
+        val avgStr = UnitFormatters.formatPace(input.splitSummary.averagePaceSecPerKm, input.useMetric)
+        val deltaStr = UnitFormatters.formatSignedDuration(input.splitSummary.negativeSplitDeltaSeconds)
+        val firstStr = UnitFormatters.formatDuration(input.splitSummary.firstHalfSeconds)
+        val secondStr = UnitFormatters.formatDuration(input.splitSummary.secondHalfSeconds)
+        val fuel = input.fuelSummary
+        appendLine("PaceBand Strategy: ${input.planName}")
+        appendLine("Goal: $goalStr | VDOT $vdotStr")
+        appendLine("Avg Pace: $avgStr | Split Delta: $deltaStr")
+        appendLine("1st Half: $firstStr -> 2nd Half: $secondStr")
         appendLine(
-            "Avg Pace: ${UnitFormatters.formatPace(splitSummary.averagePaceSecPerKm, useMetric)} " +
-                "| Split Delta: ${UnitFormatters.formatSignedDuration(splitSummary.negativeSplitDeltaSeconds)}",
-        )
-        appendLine(
-            "1st Half: ${UnitFormatters.formatDuration(splitSummary.firstHalfSeconds)} " +
-                "-> 2nd Half: ${UnitFormatters.formatDuration(splitSummary.secondHalfSeconds)}",
-        )
-        appendLine(
-            "Fuel Totals: ${fuelSummary.totalCarbsGrams}g carbs, " +
-                "${fuelSummary.totalFluidMl}mL fluid, ${fuelSummary.totalSodiumMg}mg Na (${fuelSummary.gelCount} stops)",
+            "Fuel Totals: ${fuel.totalCarbsGrams}g carbs, " +
+                "${fuel.totalFluidMl}mL fluid, ${fuel.totalSodiumMg}mg Na (${fuel.gelCount} stops)",
         )
     }
 

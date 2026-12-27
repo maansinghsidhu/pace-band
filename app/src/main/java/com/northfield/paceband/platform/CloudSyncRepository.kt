@@ -63,21 +63,19 @@ class CloudSyncRepository(
 
     suspend fun signInWithGoogle(activity: Activity): Result<String> {
         val firebaseAvailable = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
-        if (!firebaseAvailable) {
-            val msg = "Cloud sync uses local preview mode until google-services.json is configured."
-            _state.update { it.copy(statusMessage = msg) }
-            return Result.failure(IllegalStateException(msg))
-        }
-
         val webClientIdRes = context.resources.getIdentifier(
             "default_web_client_id",
             "string",
             context.packageName,
         )
-        if (webClientIdRes == 0) {
-            val msg = "OAuth Web Client ID not bundled in this build."
-            _state.update { it.copy(statusMessage = msg) }
-            return Result.failure(IllegalStateException(msg))
+        val precheckError = when {
+            !firebaseAvailable -> "Cloud sync uses local preview mode until google-services.json is configured."
+            webClientIdRes == 0 -> "OAuth Web Client ID not bundled in this build."
+            else -> null
+        }
+        if (precheckError != null) {
+            _state.update { it.copy(statusMessage = precheckError) }
+            return Result.failure(IllegalStateException(precheckError))
         }
         val webClientId = context.getString(webClientIdRes)
 
@@ -121,7 +119,7 @@ class CloudSyncRepository(
         val auth = getTenantAuth()
         val uid = auth?.currentUser?.uid
         if (!firebaseAvailable || uid.isNullOrBlank()) {
-            val msg = "Sign in with Google first to sync encrypted backups to Firestore (${BuildConfig.FIRESTORE_DATABASE_ID})."
+            val msg = "Sign in with Google first to sync backups to ${BuildConfig.FIRESTORE_DATABASE_ID}."
             _state.update { it.copy(statusMessage = msg) }
             return@withContext Result.failure(IllegalStateException(msg))
         }
@@ -184,7 +182,7 @@ class CloudSyncRepository(
 
     private fun getTenantAuth(): FirebaseAuth? = runCatching {
         FirebaseAuth.getInstance().apply {
-            tenantId = BuildConfig.FIREBASE_TENANT_ID
+            setTenantId(BuildConfig.FIREBASE_TENANT_ID)
         }
     }.getOrNull()
 }

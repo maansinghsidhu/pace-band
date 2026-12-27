@@ -84,24 +84,18 @@ fun VdotPane(
                 onSecondsChange = { secondsInput = it.filter(Char::isDigit).take(2) },
                 onCompute = { apply -> onComputeVdot(selectedDist, parsedSeconds, apply) },
                 onLogBenchmark = {
-                    val label = RacePreset.entries.find { abs(it.distanceMeters - selectedDist) < 120.0 }?.label ?: "Race"
+                    val presetMatch = RacePreset.entries.find { abs(it.distanceMeters - selectedDist) < 120.0 }
+                    val label = presetMatch?.label ?: "Race"
                     onLogBenchmark("$label Time Trial", selectedDist, parsedSeconds)
                 },
             )
         }
-
         items(zones, key = { it.type.code }) { zone ->
             TrainingZoneRowCard(zone = zone, useMetric = useMetric)
         }
-
         item {
-            VdotProgressionCard(
-                benchmarks = benchmarks,
-                isPro = isPro,
-                onOpenPaywall = onOpenPaywall,
-            )
+            VdotProgressionCard(benchmarks = benchmarks, isPro = isPro, onOpenPaywall = onOpenPaywall)
         }
-
         item {
             EnvironmentDeratingCard(
                 plan = activePlan,
@@ -142,7 +136,11 @@ private fun VdotCalculatorCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column {
-                Text("JACK DANIELS VDOT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = "JACK DANIELS VDOT",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     text = UnitFormatters.formatDecimal(computedVdot, 1),
                     style = MaterialTheme.typography.displaySmall,
@@ -157,9 +155,9 @@ private fun VdotCalculatorCard(
                 Text("Log Benchmark")
             }
         }
-
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            listOf(RacePreset.FIVE_K, RacePreset.TEN_K, RacePreset.HALF_MARATHON, RacePreset.MARATHON).forEach { preset ->
+            val presets = listOf(RacePreset.FIVE_K, RacePreset.TEN_K, RacePreset.HALF_MARATHON, RacePreset.MARATHON)
+            presets.forEach { preset ->
                 FilterChip(
                     selected = abs(selectedDist - preset.distanceMeters) < 120.0,
                     onClick = { onSelectDist(preset.distanceMeters) },
@@ -168,7 +166,6 @@ private fun VdotCalculatorCard(
                 )
             }
         }
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -189,7 +186,6 @@ private fun VdotCalculatorCard(
                 modifier = Modifier.weight(0.7f).testTag("vdot_seconds_input"),
             )
         }
-
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Button(
                 onClick = { onCompute(false) },
@@ -261,14 +257,17 @@ private fun VdotProgressionCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("SEASON VDOT PROGRESSION", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+            Text(
+                text = "SEASON VDOT PROGRESSION",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.secondary,
+            )
             if (!isPro) {
                 FilledTonalButton(onClick = onOpenPaywall, modifier = Modifier.sizeIn(minHeight = 40.dp)) {
                     Text("PRO")
                 }
             }
         }
-
         if (!isPro) {
             Text(
                 text = "Unlock Pro to chart multi-season VDOT progression across all logged races.",
@@ -298,8 +297,10 @@ private fun VdotProgressionCard(
                 drawPath(path, color = lineColor, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
             }
             benchmarks.takeLast(3).forEach { b ->
+                val vdotTxt = UnitFormatters.formatDecimal(b.computedVdot, 1)
+                val timeTxt = UnitFormatters.formatDuration(b.finishTimeSeconds)
                 Text(
-                    text = "${b.label}: VDOT ${UnitFormatters.formatDecimal(b.computedVdot, 1)} (${UnitFormatters.formatDuration(b.finishTimeSeconds)})",
+                    text = "${b.label}: VDOT $vdotTxt ($timeTxt)",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -333,7 +334,11 @@ private fun EnvironmentDeratingCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("HEAT & ALTITUDE DERATING", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+            Text(
+                text = "HEAT & ALTITUDE DERATING",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.secondary,
+            )
             if (!isPro) {
                 FilledTonalButton(onClick = onOpenPaywall, modifier = Modifier.sizeIn(minHeight = 40.dp)) {
                     Text("PRO")
@@ -347,26 +352,35 @@ private fun EnvironmentDeratingCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
+            val adjPace = UnitFormatters.formatPace(derated.adjustedPaceSecPerKm, useMetric)
+            val penTxt = UnitFormatters.formatDecimal(derated.totalPenaltyPercent, 1)
+            val bump = derated.recommendedFluidBumpMlPerHr
             Text(
-                text = "Adjusted Pace: ${UnitFormatters.formatPace(derated.adjustedPaceSecPerKm, useMetric)} " +
-                    "(+${UnitFormatters.formatDecimal(derated.totalPenaltyPercent, 1)}%, +${derated.recommendedFluidBumpMlPerHr}mL/hr)",
+                text = "Adjusted Pace: $adjPace (+$penTxt%, +${bump}mL/hr)",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.height(2.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilledTonalButton(onClick = { onUpdateEnvironment(temp - 3.0, alt) }, modifier = Modifier.sizeIn(minHeight = 44.dp)) {
-                    Text("${temp.toInt()}°C -3")
-                }
-                FilledTonalButton(onClick = { onUpdateEnvironment(temp + 3.0, alt) }, modifier = Modifier.sizeIn(minHeight = 44.dp)) {
-                    Text("${temp.toInt()}°C +3")
-                }
-                FilledTonalButton(onClick = { onUpdateEnvironment(temp, (alt - 500.0).coerceAtLeast(0.0)) }, modifier = Modifier.sizeIn(minHeight = 44.dp)) {
-                    Text("${alt.toInt()}m -500")
-                }
-                FilledTonalButton(onClick = { onUpdateEnvironment(temp, alt + 500.0) }, modifier = Modifier.sizeIn(minHeight = 44.dp)) {
-                    Text("${alt.toInt()}m +500")
-                }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                FilledTonalButton(
+                    onClick = { onUpdateEnvironment(temp - 3.0, alt) },
+                    modifier = Modifier.sizeIn(minHeight = 44.dp),
+                ) { Text("${temp.toInt()}°C -3") }
+                FilledTonalButton(
+                    onClick = { onUpdateEnvironment(temp + 3.0, alt) },
+                    modifier = Modifier.sizeIn(minHeight = 44.dp),
+                ) { Text("${temp.toInt()}°C +3") }
+                FilledTonalButton(
+                    onClick = { onUpdateEnvironment(temp, (alt - 500.0).coerceAtLeast(0.0)) },
+                    modifier = Modifier.sizeIn(minHeight = 44.dp),
+                ) { Text("${alt.toInt()}m -500") }
+                FilledTonalButton(
+                    onClick = { onUpdateEnvironment(temp, alt + 500.0) },
+                    modifier = Modifier.sizeIn(minHeight = 44.dp),
+                ) { Text("${alt.toInt()}m +500") }
             }
         }
     }

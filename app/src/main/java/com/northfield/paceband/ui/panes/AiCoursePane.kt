@@ -1,5 +1,6 @@
 package com.northfield.paceband.ui.panes
 
+import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -37,7 +38,6 @@ import com.northfield.paceband.domain.UnitFormatters
 import com.northfield.paceband.platform.AiAidStationMarker
 import com.northfield.paceband.platform.AiCourseFuelAnalysis
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AiCoursePane(
     aiAnalysis: AiCourseFuelAnalysis?,
@@ -61,7 +61,6 @@ fun AiCoursePane(
             onRunAiScan(bytes, mime, runnerNotes)
         }
     }
-
     val pdfPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri: Uri? ->
@@ -78,82 +77,27 @@ fun AiCoursePane(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.medium)
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "GEMINI 2.5 FLASH COURSE PARSER",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
+            AiCourseScannerCard(
+                runnerNotes = runnerNotes,
+                isBusy = isBusy,
+                isPro = isPro,
+                onNotesChange = { runnerNotes = it.take(280) },
+                onPickPhoto = {
                     if (!isPro) {
-                        FilledTonalButton(onClick = onOpenPaywall, modifier = Modifier.sizeIn(minHeight = 40.dp)) {
-                            Text("PRO")
-                        }
+                        onOpenPaywall()
+                    } else {
+                        imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }
-                }
-                Text(
-                    text = "Import an elevation profile photo/PDF or gel nutrition label (zero-permission picker) to build aid-station splits and carb targets.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                OutlinedTextField(
-                    value = runnerNotes,
-                    onValueChange = { runnerNotes = it.take(280) },
-                    label = { Text("Course / Gel Notes") },
-                    modifier = Modifier.fillMaxWidth().testTag("ai_notes_input"),
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilledTonalButton(
-                        onClick = {
-                            if (!isPro) {
-                                onOpenPaywall()
-                            } else {
-                                imagePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                            }
-                        },
-                        modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("ai_pick_image_button"),
-                    ) {
-                        Text("Pick Photo")
-                    }
-                    FilledTonalButton(
-                        onClick = {
-                            if (!isPro) {
-                                onOpenPaywall()
-                            } else {
-                                pdfPicker.launch(arrayOf("application/pdf", "image/*"))
-                            }
-                        },
-                        modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("ai_pick_pdf_button"),
-                    ) {
-                        Text("Pick PDF")
-                    }
-                    Button(
-                        onClick = {
-                            if (!isPro) onOpenPaywall() else onRunAiScan(null, null, runnerNotes)
-                        },
-                        enabled = !isBusy,
-                        modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("ai_analyze_sample_button"),
-                    ) {
-                        Text("Analyze Sample 50K")
-                    }
-                }
-                if (isBusy) {
-                    CircularProgressIndicator(modifier = Modifier.padding(top = 4.dp))
-                }
-            }
+                },
+                onPickPdf = {
+                    if (!isPro) onOpenPaywall() else pdfPicker.launch(arrayOf("application/pdf", "image/*"))
+                },
+                onAnalyzeSample = {
+                    if (!isPro) onOpenPaywall() else onRunAiScan(null, null, runnerNotes)
+                },
+                onOpenPaywall = onOpenPaywall,
+            )
         }
-
         if (aiAnalysis != null) {
             item {
                 AiResultSummaryCard(
@@ -169,12 +113,81 @@ fun AiCoursePane(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AiCourseScannerCard(
+    runnerNotes: String,
+    isBusy: Boolean,
+    isPro: Boolean,
+    onNotesChange: (String) -> Unit,
+    onPickPhoto: () -> Unit,
+    onPickPdf: () -> Unit,
+    onAnalyzeSample: () -> Unit,
+    onOpenPaywall: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.medium)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "GEMINI 2.5 FLASH COURSE PARSER",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+            if (!isPro) {
+                FilledTonalButton(onClick = onOpenPaywall, modifier = Modifier.sizeIn(minHeight = 40.dp)) {
+                    Text("PRO")
+                }
+            }
+        }
+        Text(
+            text = "Import an elevation profile photo/PDF or gel label (zero-permission picker) for splits and fuel.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedTextField(
+            value = runnerNotes,
+            onValueChange = onNotesChange,
+            label = { Text("Course / Gel Notes") },
+            modifier = Modifier.fillMaxWidth().testTag("ai_notes_input"),
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FilledTonalButton(
+                onClick = onPickPhoto,
+                modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("ai_pick_image_button"),
+            ) { Text("Pick Photo") }
+            FilledTonalButton(
+                onClick = onPickPdf,
+                modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("ai_pick_pdf_button"),
+            ) { Text("Pick PDF") }
+            Button(
+                onClick = onAnalyzeSample,
+                enabled = !isBusy,
+                modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("ai_analyze_sample_button"),
+            ) { Text("Analyze Sample 50K") }
+        }
+        if (isBusy) {
+            CircularProgressIndicator(modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
 @Composable
 private fun AiResultSummaryCard(
     analysis: AiCourseFuelAnalysis,
     useMetric: Boolean,
     onApplyAnalysis: () -> Unit,
 ) {
+    val distStr = UnitFormatters.formatDistance(analysis.distanceMeters, useMetric)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -189,8 +202,8 @@ private fun AiResultSummaryCard(
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = "${UnitFormatters.formatDistance(analysis.distanceMeters, useMetric)} · " +
-                "Fuel ${analysis.carbGramsPerHour}g/hr · ${analysis.fluidMlPerHour}mL/hr · ${analysis.sodiumMgPerHour}mg/hr",
+            text = "$distStr · ${analysis.carbGramsPerHour}g/hr · " +
+                "${analysis.fluidMlPerHour}mL/hr · ${analysis.sodiumMgPerHour}mg/hr",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary,
         )
@@ -238,7 +251,7 @@ private fun AiAidStationRow(marker: AiAidStationMarker) {
     }
 }
 
-private fun readBoundedBytes(context: android.content.Context, uri: Uri): ByteArray? = runCatching {
+private fun readBoundedBytes(context: Context, uri: Uri): ByteArray? = runCatching {
     val maxBytes = 8 * 1024 * 1024
     context.contentResolver.openInputStream(uri)?.use { stream ->
         val buffer = stream.readBytes()

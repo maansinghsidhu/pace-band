@@ -71,7 +71,8 @@ fun ExportPrintSheet(
         ) {
             Text("Export & Printable Wrist Band", style = MaterialTheme.typography.headlineSmall)
             Text(
-                text = "Free tier includes sanitized CSV & clipboard sharing. Pro unlocks 1:1 waterproof wrist pace-band PDFs.",
+                text = "Free tier includes sanitized CSV & clipboard sharing. " +
+                    "Pro unlocks 1:1 waterproof wrist pace-band PDFs.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -125,7 +126,8 @@ fun PaywallSheet(
         ) {
             Text("PaceBand Pro", style = MaterialTheme.typography.headlineSmall)
             Text(
-                text = "Waterproof 1:1 wrist pace-band PDFs, Gemini 2.5 Flash course & gel scanner, multi-season VDOT, heat/altitude derating, unlimited plans, and encrypted Firestore sync.",
+                text = "Waterproof 1:1 wrist pace-band PDFs, Gemini 2.5 Flash course & gel scanner, " +
+                    "multi-season VDOT, heat/altitude derating, unlimited plans, and Firestore sync.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -257,9 +259,8 @@ fun SettingsSyncSheet(
             SettingsBackupSection(onExportJson, onImportJson)
             TextButton(
                 onClick = {
-                    runCatching {
-                        uriHandler.openUri("https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pace-band")
-                    }
+                    val url = "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pace-band"
+                    runCatching { uriHandler.openUri(url) }
                 },
                 modifier = Modifier.sizeIn(minHeight = 48.dp),
             ) {
@@ -309,7 +310,11 @@ private fun SettingsCloudSection(
     onSyncNow: () -> Unit,
     onSignOut: () -> Unit,
 ) {
-    Text("Multi-Device Cloud Sync (Pro)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+    Text(
+        text = "Multi-Device Cloud Sync (Pro)",
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.secondary,
+    )
     Text(
         text = cloudSync.signedInEmail?.let { "Signed in: $it" } ?: "Not signed in (100% offline-first)",
         style = MaterialTheme.typography.bodySmall,
@@ -411,7 +416,10 @@ fun NewPlanDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("new_plan_name_input"),
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
                     RacePreset.entries.forEach { preset ->
                         FilterChip(
                             selected = selectedPreset == preset,

@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.northfield.paceband.platform.WristBandPrintHelper
+import com.northfield.paceband.platform.WristBandPrintRequest
 import com.northfield.paceband.ui.components.SplitCurveRibbonCard
 import com.northfield.paceband.ui.panes.AiCoursePane
 import com.northfield.paceband.ui.panes.FuelPane
@@ -501,19 +502,22 @@ private fun triggerWristBandPrint(
     state: PaceBandUiState,
     isCoach: Boolean,
 ) {
-    val act = activity ?: return
-    val plan = state.activePlan ?: return
-    val splits = state.splitSummary ?: return
-    WristBandPrintHelper.printWristBandPdf(
-        activity = act,
-        planName = plan.name,
-        targetTimeSeconds = plan.targetTimeSeconds,
-        vdot = plan.vdot,
-        useMetric = state.preferences.useMetric,
-        splitSummary = splits,
-        fuelEvents = state.fuelSummary?.events.orEmpty(),
-        isCoachBriefing = isCoach,
-    )
+    val plan = state.activePlan
+    val splits = state.splitSummary
+    if (activity != null && plan != null && splits != null) {
+        WristBandPrintHelper.printWristBandPdf(
+            activity = activity,
+            request = WristBandPrintRequest(
+                planName = plan.name,
+                targetTimeSeconds = plan.targetTimeSeconds,
+                vdot = plan.vdot,
+                useMetric = state.preferences.useMetric,
+                splitSummary = splits,
+                fuelEvents = state.fuelSummary?.events.orEmpty(),
+                isCoachBriefing = isCoach,
+            ),
+        )
+    }
 }
 
 private fun copyToClipboard(context: Context, label: String, text: String) {

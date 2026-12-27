@@ -16,6 +16,7 @@ import com.northfield.paceband.domain.FuelPlanSummary
 import com.northfield.paceband.domain.FuelPlannerConfig
 import com.northfield.paceband.domain.FuelPlannerEngine
 import com.northfield.paceband.domain.RacePreset
+import com.northfield.paceband.domain.ShareStrategyInput
 import com.northfield.paceband.domain.SplitCurveConfig
 import com.northfield.paceband.domain.SplitCurveEngine
 import com.northfield.paceband.domain.SplitPlanSummary
@@ -91,8 +92,13 @@ class PaceBandViewModel(application: Application) : AndroidViewModel(application
                 entitlementRepo.state,
                 cloudSyncRepo.state,
             ) { plans, benchmarks, userPrefs, entitlement, cloud ->
-                Tuple5(plans, benchmarks, userPrefs, entitlement, cloud)
-            }.collect { (plans, benchmarks, userPrefs, entitlement, cloud) ->
+                WorkspaceSources(plans, benchmarks, userPrefs, entitlement, cloud)
+            }.collect { src ->
+                val plans = src.plans
+                val benchmarks = src.benchmarks
+                val userPrefs = src.preferences
+                val entitlement = src.entitlement
+                val cloud = src.cloud
                 val currentActive = _uiState.value.activePlan
                 val resolvedPlan = plans.find { it.id == userPrefs.activePlanId }
                     ?: currentActive?.let { cur -> plans.find { it.id == cur.id } }
@@ -347,30 +353,40 @@ class PaceBandViewModel(application: Application) : AndroidViewModel(application
 
     fun exportCsvString(): String {
         val state = _uiState.value
-        val plan = state.activePlan ?: return ""
-        val splits = state.splitSummary ?: return ""
-        val fuel = state.fuelSummary ?: return ""
-        return ExportSanitizer.exportSplitsCsv(
-            planName = plan.name,
-            useMetric = state.preferences.useMetric,
-            checkpoints = splits.checkpoints,
-            fuelEvents = fuel.events,
-        )
+        val plan = state.activePlan
+        val splits = state.splitSummary
+        val fuel = state.fuelSummary
+        return if (plan == null || splits == null || fuel == null) {
+            ""
+        } else {
+            ExportSanitizer.exportSplitsCsv(
+                planName = plan.name,
+                useMetric = state.preferences.useMetric,
+                checkpoints = splits.checkpoints,
+                fuelEvents = fuel.events,
+            )
+        }
     }
 
     fun exportShareText(): String {
         val state = _uiState.value
-        val plan = state.activePlan ?: return ""
-        val splits = state.splitSummary ?: return ""
-        val fuel = state.fuelSummary ?: return ""
-        return ExportSanitizer.exportShareSummary(
-            planName = plan.name,
-            vdot = plan.vdot,
-            targetTimeSeconds = plan.targetTimeSeconds,
-            useMetric = state.preferences.useMetric,
-            splitSummary = splits,
-            fuelSummary = fuel,
-        )
+        val plan = state.activePlan
+        val splits = state.splitSummary
+        val fuel = state.fuelSummary
+        return if (plan == null || splits == null || fuel == null) {
+            ""
+        } else {
+            ExportSanitizer.exportShareSummary(
+                ShareStrategyInput(
+                    planName = plan.name,
+                    vdot = plan.vdot,
+                    targetTimeSeconds = plan.targetTimeSeconds,
+                    useMetric = state.preferences.useMetric,
+                    splitSummary = splits,
+                    fuelSummary = fuel,
+                ),
+            )
+        }
     }
 
     suspend fun exportBackupJson(): String = repo.exportBackupJson()
@@ -518,10 +534,10 @@ class PaceBandViewModel(application: Application) : AndroidViewModel(application
         )
 }
 
-private data class Tuple5<A, B, C, D, E>(
-    val a: A,
-    val b: B,
-    val c: C,
-    val d: D,
-    val e: E,
+private data class WorkspaceSources(
+    val plans: List<RacePlanEntity>,
+    val benchmarks: List<VdotBenchmarkEntity>,
+    val preferences: UserPreferences,
+    val entitlement: EntitlementState,
+    val cloud: CloudSyncState,
 )

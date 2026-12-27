@@ -195,8 +195,9 @@ class PlayBillingEntitlementRepository(
                 updateState { copy(statusMessage = "Purchase canceled.") }
             }
             else -> {
+                val msg = result.debugMessage.ifBlank { result.responseCode.toString() }
                 updateState {
-                    copy(statusMessage = "Play Billing unavailable (${result.debugMessage.ifBlank { result.responseCode.toString() }}).")
+                    copy(statusMessage = "Play Billing unavailable ($msg).")
                 }
             }
         }
@@ -207,22 +208,13 @@ class PlayBillingEntitlementRepository(
         var hasPurchased = _state.value.hasPlayProEntitlement
         var hasPending = false
 
-        purchases.forEach { purchase ->
-            if (purchase.products.any { it in validIds }) {
-                when (purchase.purchaseState) {
-                    Purchase.PurchaseState.PURCHASED -> {
-                        hasPurchased = true
-                        if (!purchase.isAcknowledged) {
-                            val ackParams = AcknowledgePurchaseParams.newBuilder()
-                                .setPurchaseToken(purchase.purchaseToken)
-                                .build()
-                            billingClient.acknowledgePurchase(ackParams) { }
-                        }
-                    }
-                    Purchase.PurchaseState.PENDING -> {
-                        hasPending = true
-                    }
+        purchases.filter { p -> p.products.any { it in validIds } }.forEach { purchase ->
+            when (purchase.purchaseState) {
+                Purchase.PurchaseState.PURCHASED -> {
+                    hasPurchased = true
+                    acknowledgeIfNeeded(purchase)
                 }
+                Purchase.PurchaseState.PENDING -> hasPending = true
             }
         }
 
@@ -239,12 +231,20 @@ class PlayBillingEntitlementRepository(
         }
     }
 
+    private fun acknowledgeIfNeeded(purchase: Purchase) {
+        if (purchase.isAcknowledged) return
+        val ackParams = AcknowledgePurchaseParams.newBuilder()
+            .setPurchaseToken(purchase.purchaseToken)
+            .build()
+        billingClient.acknowledgePurchase(ackParams) { }
+    }
+
     override fun launchPurchase(activity: Activity, sku: BillingSku) {
         val details = productDetailsMap[sku.productId]
         if (!billingClient.isReady || details == null) {
             updateState {
                 copy(
-                    statusMessage = "Google Play catalog unavailable on this device. Use Pro Preview in Settings to test Pro features offline.",
+                    statusMessage = "Play catalog unavailable. Use Pro Preview in Settings to test offline.",
                 )
             }
             connectAndQuery()

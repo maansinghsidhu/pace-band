@@ -37,7 +37,6 @@ import com.northfield.paceband.domain.UnitFormatters
 import com.northfield.paceband.domain.VdotEngine
 import kotlin.math.abs
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SplitsPane(
     plan: RacePlanEntity?,
@@ -78,23 +77,17 @@ fun SplitsPane(
                 onAdjustTargetTime = onAdjustTargetTime,
             )
         }
-
-        item {
-            SplitLedgerHeaderRow(unitLabel = unitLabel)
-        }
-
+        item { SplitLedgerHeaderRow(unitLabel = unitLabel) }
         items(splitSummary.checkpoints, key = { it.indexOrder }) { cp ->
-            val matchingFuel = findNearestFuelCue(cp, fuelEvents, useMetric)
             SplitLedgerRow(
                 checkpoint = cp,
                 useMetric = useMetric,
-                fuelBadge = matchingFuel,
+                fuelBadge = findNearestFuelCue(cp, fuelEvents, useMetric),
             )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TargetAndPresetsCard(
     plan: RacePlanEntity,
@@ -152,38 +145,46 @@ private fun TargetAndPresetsCard(
                 }
             }
         }
+        PresetAndStrategyChips(plan.distanceMeters, onSelectPreset, onSelectStrategy)
+    }
+}
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            RacePreset.entries.forEach { preset ->
-                val selected = abs(plan.distanceMeters - preset.distanceMeters) < 120.0
-                FilterChip(
-                    selected = selected,
-                    onClick = { onSelectPreset(preset) },
-                    label = { Text(preset.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    modifier = Modifier.testTag("preset_${preset.name.lowercase()}"),
-                )
-            }
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PresetAndStrategyChips(
+    distanceMeters: Double,
+    onSelectPreset: (RacePreset) -> Unit,
+    onSelectStrategy: (SplitStrategyType) -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        RacePreset.entries.forEach { preset ->
+            val selected = abs(distanceMeters - preset.distanceMeters) < 120.0
+            FilterChip(
+                selected = selected,
+                onClick = { onSelectPreset(preset) },
+                label = { Text(preset.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.testTag("preset_${preset.name.lowercase()}"),
+            )
         }
-
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            listOf(
-                SplitStrategyType.EVEN,
-                SplitStrategyType.NEGATIVE_3,
-                SplitStrategyType.CONSERVATIVE_ULTRA,
-            ).forEach { strategy ->
-                FilterChip(
-                    selected = false,
-                    onClick = { onSelectStrategy(strategy) },
-                    label = { Text(strategy.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    modifier = Modifier.testTag("strategy_${strategy.name.lowercase()}"),
-                )
-            }
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        listOf(
+            SplitStrategyType.EVEN,
+            SplitStrategyType.NEGATIVE_3,
+            SplitStrategyType.CONSERVATIVE_ULTRA,
+        ).forEach { strategy ->
+            FilterChip(
+                selected = false,
+                onClick = { onSelectStrategy(strategy) },
+                label = { Text(strategy.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.testTag("strategy_${strategy.name.lowercase()}"),
+            )
         }
     }
 }
@@ -271,8 +272,10 @@ private fun SplitLedgerRow(
             Spacer(modifier = Modifier.height(6.dp))
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Spacer(modifier = Modifier.height(4.dp))
+            val cueText = "FUEL @ ${fuelBadge.triggerMinute}m · ${fuelBadge.label} " +
+                "(${fuelBadge.carbsGrams}g carbs, ${fuelBadge.sodiumMg}mg Na)"
             Text(
-                text = "FUEL @ ${fuelBadge.triggerMinute}m · ${fuelBadge.label} (${fuelBadge.carbsGrams}g carbs, ${fuelBadge.sodiumMg}mg Na)",
+                text = cueText,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.tertiary,
             )

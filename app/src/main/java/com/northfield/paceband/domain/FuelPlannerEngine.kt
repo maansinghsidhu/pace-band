@@ -118,20 +118,21 @@ object FuelPlannerEngine {
         checkpoints: List<ComputedSplitCheckpoint>,
         targetSeconds: Long,
     ): Double {
-        if (checkpoints.isEmpty()) return 0.0
-        if (targetSeconds <= 0L) return 0.0
+        if (checkpoints.isEmpty() || targetSeconds <= 0L) return 0.0
 
         var prevDist = 0.0
         var prevSec = 0L
+        var resolved: Double? = null
         for (cp in checkpoints) {
             if (targetSeconds <= cp.cumulativeSeconds) {
                 val segTime = (cp.cumulativeSeconds - prevSec).coerceAtLeast(1L)
                 val frac = (targetSeconds - prevSec).toDouble() / segTime.toDouble()
-                return prevDist + (cp.cumulativeDistanceMeters - prevDist) * frac
+                resolved = prevDist + (cp.cumulativeDistanceMeters - prevDist) * frac
+                break
             }
             prevDist = cp.cumulativeDistanceMeters
             prevSec = cp.cumulativeSeconds
         }
-        return checkpoints.last().cumulativeDistanceMeters
+        return resolved ?: checkpoints.last().cumulativeDistanceMeters
     }
 }
