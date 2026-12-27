@@ -37,12 +37,10 @@ object UnitFormatters {
         return String.format(Locale.US, "%d:%02d", total / 60L, total % 60L)
     }
 
-    fun formatDistance(distanceMeters: Double, useMetric: Boolean): String {
-        return if (useMetric) {
-            String.format(Locale.US, "%.2f km", distanceMeters / 1000.0)
-        } else {
-            String.format(Locale.US, "%.2f mi", distanceMeters / VdotEngine.METERS_PER_MILE)
-        }
+    fun formatDistance(distanceMeters: Double, useMetric: Boolean): String = if (useMetric) {
+        String.format(Locale.US, "%.2f km", distanceMeters / 1000.0)
+    } else {
+        String.format(Locale.US, "%.2f mi", distanceMeters / VdotEngine.METERS_PER_MILE)
     }
 
     fun formatDecimal(value: Double, decimals: Int): String =

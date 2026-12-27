@@ -101,7 +101,11 @@ fun SplitCurveRibbonCard(
             lateDelta = lateDeltaSecPerKm,
             activeHandle = activeHandle,
             onDragStart = { xFrac ->
-                activeHandle = if (xFrac < 0.30f) 0 else if (xFrac > 0.70f) 2 else 1
+                activeHandle = when {
+                    xFrac < 0.30f -> 0
+                    xFrac > 0.70f -> 2
+                    else -> 1
+                }
                 lastHapticStep = (listOf(curEarly, curMid, curLate)[activeHandle] / 2.0).roundToInt()
             },
             onDragDeltaY = { deltaY, canvasHeight ->
@@ -354,7 +358,11 @@ private fun HandleStepperChip(
     tagPrefix: String,
     onAdjust: (Double) -> Unit,
 ) {
-    val sign = if (deltaSec > 0.4) "+" else if (deltaSec < -0.4) "-" else ""
+    val sign = when {
+        deltaSec > 0.4 -> "+"
+        deltaSec < -0.4 -> "-"
+        else -> ""
+    }
     val valueText = "$sign${abs(deltaSec).roundToInt()}s"
 
     Row(
