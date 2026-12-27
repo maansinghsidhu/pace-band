@@ -301,14 +301,14 @@ class PlayBillingEntitlementRepository(
     }
 
     override fun setProPreviewEnabled(enabled: Boolean) {
+        updateState {
+            copy(
+                isProPreviewEnabled = enabled,
+                statusMessage = if (enabled) "Pro Preview enabled." else "Returned to Free tier.",
+            )
+        }
         scope.launch {
             prefs.setProPreviewEnabled(enabled)
-            updateState {
-                copy(
-                    isProPreviewEnabled = enabled,
-                    statusMessage = if (enabled) "Pro Preview enabled." else "Returned to Free tier.",
-                )
-            }
         }
     }
 

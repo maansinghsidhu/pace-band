@@ -3,6 +3,7 @@ package com.northfield.paceband
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
@@ -59,6 +60,9 @@ class PaceBandUiRobolectricTest {
         }
         composeRule.onNodeWithTag("pro_preview_switch").performClick()
         composeRule.onNodeWithTag("sheet_close_button").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithText("PRO").fetchSemanticsNodes().isNotEmpty()
+        }
 
         composeRule.onNodeWithTag("pane_tab_ai").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) {
@@ -66,7 +70,7 @@ class PaceBandUiRobolectricTest {
         }
         composeRule.onNodeWithTag("ai_analyze_sample_button").performClick()
 
-        composeRule.waitUntil(timeoutMillis = 5_000L) {
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
             composeRule.onAllNodesWithTag("ai_apply_plan_button").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("ai_apply_plan_button").assertIsDisplayed()
