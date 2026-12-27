@@ -1,0 +1,1 @@
+Lanzamiento inicial de PaceBand: calculadora VDOT, bandas de ritmo negative-split interactivos y cronograma de geles.

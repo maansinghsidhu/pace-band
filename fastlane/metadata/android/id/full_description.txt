@@ -1,0 +1,10 @@
+PaceBand adalah pendamping latihan dan manajemen pace lari offline untuk pelari dan maraton. Berdasarkan persamaan VDOT Jack Daniels, aplikasi ini menawarkan persiapan profesional tanpa iklan.
+
+FITUR UTAMA:
+- Zona VDOT: Hitung pace Easy, Marathon, Threshold, dan Interval secara tepat.
+- Kanvas Negative-Split Interaktif: Atur strategi lari dengan menggeser titik elevasi.
+- Timeline Nutrisi: Rencanakan karbohidrat (g/jam), cairan, dan sodium per aid station.
+- PDF Gelang 1:1: Cetak gelang tangan tahan air untuk perlombaan.
+- Scanner AI Gemini 2.5 Flash: Analisis PDF elevasi atau kemasan gel.
+- Sinkronisasi Cloud Aman: Cadangkan rencana lari Anda ke cloud.
+- Widget Glance: Hitung mundur lomba dan zona harian di beranda.

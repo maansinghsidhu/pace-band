@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PaceBand</string>
+    <string name="widget_description">Yarış geri sayımı ve bugünün VDOT antrenman tempo bölgeleri</string>
+    <string name="shortcut_vdot_short">VDOT Bölgeleri</string>
+    <string name="shortcut_vdot_long">VDOT Tempo Hesaplayıcıyı Aç</string>
+    <string name="shortcut_fuel_short">Beslenme Takvimi</string>
+    <string name="shortcut_fuel_long">Yarış Jeli ve Sıvı Zaman çizelgesini Aç</string>
+
+    <string name="pane_splits">Kilometre Geçişleri</string>
+    <string name="pane_fuel">Beslenme</string>
+    <string name="pane_vdot">VDOT Bölgeleri</string>
+    <string name="pane_ai">Yapay Zeka Parkur</string>
+
+    <string name="unit_km">KM</string>
+    <string name="unit_mi">Mil</string>
+    <string name="tier_free">ÜCRETSİZ</string>
+    <string name="tier_pro">PRO</string>
+
+    <string name="action_export">Dışa Aktar &amp; Yazdır</string>
+    <string name="action_settings">Ayarlar &amp; Senkronizasyon</string>
+    <string name="action_upgrade_pro">Pro\'ya Yükselt</string>
+    <string name="action_new_plan">Yeni Yarış Planı</string>
+    <string name="action_save_plan">Planı Kaydet</string>
+    <string name="action_delete_plan">Planı Sil</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_confirm">Onayla</string>
+    <string name="action_copy_csv">CSV Kopyala</string>
+    <string name="action_share_summary">Tempo Kartını Paylaş</string>
+    <string name="action_print_wrist_band">1:1 Bileklik PDF Yazdır</string>
+    <string name="action_print_coach_sheet">Antrenör Özeti PDF Yazdır</string>
+    <string name="action_restore_purchases">Satın Alımları Geri Yükle</string>
+    <string name="action_sign_in_google">Google ile Giriş Yap</string>
+    <string name="action_sign_out">Çıkış Yap</string>
+    <string name="action_sync_now">Şimdi Eşitle</string>
+
+    <string name="split_curve_title">Tempo Eğrisi &amp; Yükseklik Şeridi</string>
+    <string name="split_curve_hint">Negatif split oluşturmak için Başlangıç, Orta veya Bitiş tutamaçlarını sürükleyin</string>
+    <string name="handle_start">Başlangıç</string>
+    <string name="handle_mid">Orta</string>
+    <string name="handle_finish">Bitiş</string>
+    <string name="first_half">1. Yarı</string>
+    <string name="second_half">2. Yarı</string>
+    <string name="negative_split_delta">Split Farkı</string>
+
+    <string name="vdot_calculator_title">Jack Daniels VDOT Hesaplayıcı</string>
+    <string name="vdot_zones_title">Antrenman Tempo Bölgeleri</string>
+    <string name="vdot_progression_title">Çok Sezonlu VDOT Gelişimi (Pro)</string>
+    <string name="vdot_derating_title">Sıcaklık &amp; Rakım Uyum Matrisi (Pro)</string>
+    <string name="vdot_save_benchmark">VDOT Derecesi Kaydet</string>
+
+    <string name="fuel_carbs_hr">Karbonhidrat (g/saat)</string>
+    <string name="fuel_fluid_hr">Sıvı (ml/saat)</string>
+    <string name="fuel_sodium_hr">Sodyum (mg/saat)</string>
+    <string name="fuel_gel_interval">Jel Aralığı (dk)</string>
+
+    <string name="ai_title">Yapay Zeka Parkur ve Jel Tarayıcı</string>
+    <string name="ai_subtitle">Gemini 2.5 Flash ile yükseklik PDF\'lerini veya jel etiketlerini analiz edin</string>
+    <string name="ai_pick_image">Parkur / Jel Fotoğrafı Seç</string>
+    <string name="ai_pick_pdf">Yükseklik PDF\'i Seç</string>
+    <string name="ai_run_demo">Dağ 50K Demosunu Analiz Et</string>
+    <string name="ai_apply_plan">Aktif Yarış Planına Uygula</string>
+
+    <string name="pro_title">PaceBand Pro</string>
+    <string name="pro_subtitle">Su geçirmez 1:1 bileklik, Gemini AI, çok sezonlu VDOT ve bulut senkronizasyonu</string>
+    <string name="pro_monthly">Aylık — 3,99 $/ay</string>
+    <string name="pro_yearly">Yıllık — 24,99 $/yıl (En İyi Fiyat)</string>
+    <string name="pro_lifetime">Ömür Boyu Erişim — 49,99 $</string>
+    <string name="pro_preview_toggle">Hata Ayıklama / QA Pro Önizleme Modu</string>
+    <string name="pro_preview_subtitle">Google Play Faturalandırma olmadan Pro özellikleri çevrimdışı test edin</string>
+
+    <string name="settings_title">Ayarlar ve Bulut</string>
+    <string name="settings_dynamic_color">Material You Dinamik Renk</string>
+    <string name="settings_theme_mode">Görünüm</string>
+    <string name="settings_backup_export">JSON Yedeğini Dışa Aktar</string>
+    <string name="settings_backup_import">JSON Yedeğini İçe Aktar</string>
+    <string name="settings_privacy_policy">Gizlilik Politikası</string>
+</resources>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PaceBand</string>
+    <string name="widget_description">レースまでのカウントダウンと今日のVDOTトレーニングペース</string>
+    <string name="shortcut_vdot_short">VDOTゾーン</string>
+    <string name="shortcut_vdot_long">VDOTペース計算機を開く</string>
+    <string name="shortcut_fuel_short">補給スケジュール</string>
+    <string name="shortcut_fuel_long">ジェルと水分補給タイムラインを開く</string>
+
+    <string name="pane_splits">ペース配分</string>
+    <string name="pane_fuel">補給計画</string>
+    <string name="pane_vdot">VDOTゾーン</string>
+    <string name="pane_ai">AI コース解析</string>
+
+    <string name="unit_km">KM</string>
+    <string name="unit_mi">MI</string>
+    <string name="tier_free">無料</string>
+    <string name="tier_pro">PRO</string>
+
+    <string name="action_export">エクスポート・印刷</string>
+    <string name="action_settings">設定・同期</string>
+    <string name="action_upgrade_pro">Proにアップグレード</string>
+    <string name="action_new_plan">新規レースプラン</string>
+    <string name="action_save_plan">プランを保存</string>
+    <string name="action_delete_plan">プランを削除</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_confirm">確認</string>
+    <string name="action_copy_csv">CSVコピー</string>
+    <string name="action_share_summary">ペースカード共有</string>
+    <string name="action_print_wrist_band">1:1リストバンドPDF印刷</string>
+    <string name="action_print_coach_sheet">コーチシートPDF印刷</string>
+    <string name="action_restore_purchases">購入を復元</string>
+    <string name="action_sign_in_google">Googleでサインイン</string>
+    <string name="action_sign_out">サインアウト</string>
+    <string name="action_sync_now">今すぐ同期</string>
+
+    <string name="split_curve_title">ペース曲線＆高低差リボン</string>
+    <string name="split_curve_hint">スタート、中盤、フィニッシュのハンドルをドラッグしてネガティブスプリットを作成</string>
+    <string name="handle_start">スタート</string>
+    <string name="handle_mid">中盤</string>
+    <string name="handle_finish">フィニッシュ</string>
+    <string name="first_half">前半</string>
+    <string name="second_half">後半</string>
+    <string name="negative_split_delta">スプリット差</string>
+
+    <string name="vdot_calculator_title">ジャック・ダニエルズ VDOT計算機</string>
+    <string name="vdot_zones_title">トレーニングペースゾーン</string>
+    <string name="vdot_progression_title">マルチシーズンVDOT進捗 (Pro)</string>
+    <string name="vdot_derating_title">暑熱・高地補正マトリックス (Pro)</string>
+    <string name="vdot_save_benchmark">VDOTベンチマークを記録</string>
+
+    <string name="fuel_carbs_hr">糖質 (g/時)</string>
+    <string name="fuel_fluid_hr">水分 (ml/時)</string>
+    <string name="fuel_sodium_hr">ナトリウム (mg/時)</string>
+    <string name="fuel_gel_interval">ジェル間隔 (分)</string>
+
+    <string name="ai_title">AI コース＆ジェル・スキャナー</string>
+    <string name="ai_subtitle">Gemini 2.5 Flashで高低差PDFやジェル成分表示を解析</string>
+    <string name="ai_pick_image">コース / ジェル写真を選択</string>
+    <string name="ai_pick_pdf">高低差PDFを選択</string>
+    <string name="ai_run_demo">山岳50Kデモを解析</string>
+    <string name="ai_apply_plan">アクティブプランに適用</string>
+
+    <string name="pro_title">PaceBand Pro</string>
+    <string name="pro_subtitle">防水1:1リストバンド、Gemini AI、マルチシーズンVDOT＆クラウド同期</string>
+    <string name="pro_monthly">月額 — $3.99/月</string>
+    <string name="pro_yearly">年額 — $24.99/年 (おすすめ)</string>
+    <string name="pro_lifetime">買い切り — $49.99</string>
+    <string name="pro_preview_toggle">デバッグ / QA Proプレビューモード</string>
+    <string name="pro_preview_subtitle">Google Play課金なしでPro機能をオフラインでプレビュー</string>
+
+    <string name="settings_title">設定・クラウド同期</string>
+    <string name="settings_dynamic_color">Material You ダイナミックカラー</string>
+    <string name="settings_theme_mode">外観テーマ</string>
+    <string name="settings_backup_export">JSONバックアップのエクスポート</string>
+    <string name="settings_backup_import">JSONバックアップのインポート</string>
+    <string name="settings_privacy_policy">プライバシーポリシー</string>
+</resources>

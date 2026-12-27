@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_vdot"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_vdot"
+        android:shortcutShortLabel="@string/shortcut_vdot_short"
+        android:shortcutLongLabel="@string/shortcut_vdot_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.northfield.paceband"
+            android:targetClass="com.northfield.paceband.MainActivity">
+            <extra android:name="paceband_pane" android:value="VDOT" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_fuel"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_band"
+        android:shortcutShortLabel="@string/shortcut_fuel_short"
+        android:shortcutLongLabel="@string/shortcut_fuel_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.northfield.paceband"
+            android:targetClass="com.northfield.paceband.MainActivity">
+            <extra android:name="paceband_pane" android:value="FUEL" />
+        </intent>
+    </shortcut>
+</shortcuts>

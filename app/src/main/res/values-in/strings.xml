@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PaceBand</string>
+    <string name="widget_description">Hitung mundur lomba dan zona latihan VDOT hari ini</string>
+    <string name="shortcut_vdot_short">Zona VDOT</string>
+    <string name="shortcut_vdot_long">Buka kalkulator pace VDOT</string>
+    <string name="shortcut_fuel_short">Timeline Nutrisi</string>
+    <string name="shortcut_fuel_long">Buka jadwal gel &amp; hidrasi lari</string>
+
+    <string name="pane_splits">Split Pace</string>
+    <string name="pane_fuel">Timeline Nutrisi</string>
+    <string name="pane_vdot">Zona VDOT</string>
+    <string name="pane_ai">AI Jalur Lari</string>
+
+    <string name="unit_km">KM</string>
+    <string name="unit_mi">MI</string>
+    <string name="tier_free">GRATIS</string>
+    <string name="tier_pro">PRO</string>
+
+    <string name="action_export">Ekspor &amp; Cetak</string>
+    <string name="action_settings">Pengaturan &amp; Sinkronisasi</string>
+    <string name="action_upgrade_pro">Buka Pro</string>
+    <string name="action_new_plan">Rencana Lomba Baru</string>
+    <string name="action_save_plan">Simpan Rencana</string>
+    <string name="action_delete_plan">Hapus Rencana</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_confirm">Konfirmasi</string>
+    <string name="action_copy_csv">Salin CSV</string>
+    <string name="action_share_summary">Bagikan Kartu Pace</string>
+    <string name="action_print_wrist_band">Cetak Gelang 1:1 PDF</string>
+    <string name="action_print_coach_sheet">Cetak Lembar Pelatih PDF</string>
+    <string name="action_restore_purchases">Pulihkan Pembelian</string>
+    <string name="action_sign_in_google">Masuk dengan Google</string>
+    <string name="action_sign_out">Keluar</string>
+    <string name="action_sync_now">Sinkronkan Sekarang</string>
+
+    <string name="split_curve_title">Kurva Pace &amp; Pita Elevasi</string>
+    <string name="split_curve_hint">Seret pegangan Start, Mid, atau Finish untuk mengatur negative split</string>
+    <string name="handle_start">Mulai</string>
+    <string name="handle_mid">Tengah</string>
+    <string name="handle_finish">Selesai</string>
+    <string name="first_half">Paruh 1</string>
+    <string name="second_half">Paruh 2</string>
+    <string name="negative_split_delta">Selisih Split</string>
+
+    <string name="vdot_calculator_title">Kalkulator VDOT Jack Daniels</string>
+    <string name="vdot_zones_title">Zona Pace Latihan</string>
+    <string name="vdot_progression_title">Progresi VDOT Multi-Musim (Pro)</string>
+    <string name="vdot_derating_title">Matriks Penyesuaian Suhu &amp; Ketinggian (Pro)</string>
+    <string name="vdot_save_benchmark">Catat Benchmark VDOT</string>
+
+    <string name="fuel_carbs_hr">Karbo (g/jam)</string>
+    <string name="fuel_fluid_hr">Cairan (mL/jam)</string>
+    <string name="fuel_sodium_hr">Natrium (mg/jam)</string>
+    <string name="fuel_gel_interval">Interval Gel (menit)</string>
+
+    <string name="ai_title">Scanner AI Jalur &amp; Gel</string>
+    <string name="ai_subtitle">Analisis PDF elevasi atau kemasan gel dengan Gemini 2.5 Flash</string>
+    <string name="ai_pick_image">Pilih Foto Jalur / Gel</string>
+    <string name="ai_pick_pdf">Pilih PDF Elevasi</string>
+    <string name="ai_run_demo">Analisis Demo Gunung 50K</string>
+    <string name="ai_apply_plan">Terapkan ke Rencana Aktif</string>
+
+    <string name="pro_title">PaceBand Pro</string>
+    <string name="pro_subtitle">Gelang tahan air 1:1, Gemini AI, VDOT multi-musim &amp; sinkronisasi cloud</string>
+    <string name="pro_monthly">Bulanan — $3.99/bln</string>
+    <string name="pro_yearly">Tahunan — $24.99/thn (Terbaik)</string>
+    <string name="pro_lifetime">Akses Selamanya — $49.99</string>
+    <string name="pro_preview_toggle">Mode Debug / QA Pro Preview</string>
+    <string name="pro_preview_subtitle">Uji coba fitur Pro offline tanpa Google Play Billing</string>
+
+    <string name="settings_title">Pengaturan &amp; Cloud</string>
+    <string name="settings_dynamic_color">Warna Dinamis Material You</string>
+    <string name="settings_theme_mode">Tampilan</string>
+    <string name="settings_backup_export">Ekspor Cadangan JSON</string>
+    <string name="settings_backup_import">Impor Cadangan JSON</string>
+    <string name="settings_privacy_policy">Kebijakan Privasi</string>
+</resources>

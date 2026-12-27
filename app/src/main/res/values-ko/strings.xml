@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PaceBand</string>
+    <string name="widget_description">레이스 카운트다운 및 오늘의 VDOT 트레이닝 페이스 존</string>
+    <string name="shortcut_vdot_short">VDOT 존</string>
+    <string name="shortcut_vdot_long">VDOT 페이스 계산기 열기</string>
+    <string name="shortcut_fuel_short">영양 타임라인</string>
+    <string name="shortcut_fuel_long">레이스 젤 및 수분 일정 열기</string>
+
+    <string name="pane_splits">페이스 스플릿</string>
+    <string name="pane_fuel">영양 계획</string>
+    <string name="pane_vdot">VDOT 존</string>
+    <string name="pane_ai">AI 코스 분석</string>
+
+    <string name="unit_km">KM</string>
+    <string name="unit_mi">MI</string>
+    <string name="tier_free">무료</string>
+    <string name="tier_pro">PRO</string>
+
+    <string name="action_export">내보내기 및 인쇄</string>
+    <string name="action_settings">설정 및 동기화</string>
+    <string name="action_upgrade_pro">Pro 잠금 해제</string>
+    <string name="action_new_plan">새 레이스 플랜</string>
+    <string name="action_save_plan">플랜 저장</string>
+    <string name="action_delete_plan">플랜 삭제</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_confirm">확인</string>
+    <string name="action_copy_csv">CSV 복사</string>
+    <string name="action_share_summary">페이스 카드 공유</string>
+    <string name="action_print_wrist_band">1:1 손목 밴드 PDF 인쇄</string>
+    <string name="action_print_coach_sheet">코치 브리핑 PDF 인쇄</string>
+    <string name="action_restore_purchases">구매 복원</string>
+    <string name="action_sign_in_google">Google로 로그인</string>
+    <string name="action_sign_out">로그아웃</string>
+    <string name="action_sync_now">지금 동기화</string>
+
+    <string name="split_curve_title">페이스 곡선 및 고도 리본</string>
+    <string name="split_curve_hint">시작, 중간, 피니시 핸들을 드래그하여 네거티브 스플릿을 설정하세요</string>
+    <string name="handle_start">시작</string>
+    <string name="handle_mid">중간</string>
+    <string name="handle_finish">피니시</string>
+    <string name="first_half">전반</string>
+    <string name="second_half">후반</string>
+    <string name="negative_split_delta">스플릿 차이</string>
+
+    <string name="vdot_calculator_title">잭 다니엘스 VDOT 계산기</string>
+    <string name="vdot_zones_title">트레이닝 페이스 존</string>
+    <string name="vdot_progression_title">다시즌 VDOT 진행 상황 (Pro)</string>
+    <string name="vdot_derating_title">더위 및 고도 보정 매트릭스 (Pro)</string>
+    <string name="vdot_save_benchmark">VDOT 벤치마크 기록</string>
+
+    <string name="fuel_carbs_hr">탄수화물 (g/시간)</string>
+    <string name="fuel_fluid_hr">수분 (ml/시간)</string>
+    <string name="fuel_sodium_hr">나트륨 (mg/시간)</string>
+    <string name="fuel_gel_interval">젤 간격 (분)</string>
+
+    <string name="ai_title">AI 코스 및 젤 스캐너</string>
+    <string name="ai_subtitle">Gemini 2.5 Flash로 고도 PDF 또는 젤 성분표를 분석합니다</string>
+    <string name="ai_pick_image">코스 / 젤 사진 선택</string>
+    <string name="ai_pick_pdf">고도 PDF 선택</string>
+    <string name="ai_run_demo">산악 50K 데모 분석</string>
+    <string name="ai_apply_plan">활성 레이스 플랜에 적용</string>
+
+    <string name="pro_title">PaceBand Pro</string>
+    <string name="pro_subtitle">방수 1:1 손목 밴드, Gemini AI, 다시즌 VDOT 및 클라우드 동기화</string>
+    <string name="pro_monthly">월간 — $3.99/월</string>
+    <string name="pro_yearly">연간 — $24.99/년 (최고 가성비)</string>
+    <string name="pro_lifetime">평생 소장 — $49.99</string>
+    <string name="pro_preview_toggle">디버그 / QA Pro 프리뷰 모드</string>
+    <string name="pro_preview_subtitle">Google Play 결제 없이 오프라인에서 Pro 기능 미리보기</string>
+
+    <string name="settings_title">설정 및 클라우드 동기화</string>
+    <string name="settings_dynamic_color">Material You 다이나믹 컬러</string>
+    <string name="settings_theme_mode">테마 모드</string>
+    <string name="settings_backup_export">JSON 백업 내보내기</string>
+    <string name="settings_backup_import">JSON 백업 가져오기</string>
+    <string name="settings_privacy_policy">개인정보 처리방침</string>
+</resources>

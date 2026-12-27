@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PaceBand</string>
+    <string name="widget_description">Compte à rebours de course et zones d\'entraînement VDOT du jour</string>
+    <string name="shortcut_vdot_short">Zones VDOT</string>
+    <string name="shortcut_vdot_long">Ouvrir le calculateur d\'allure VDOT</string>
+    <string name="shortcut_fuel_short">Chronogramme de Ravitaillement</string>
+    <string name="shortcut_fuel_long">Ouvrir le plan de gels et d\'hydratation</string>
+
+    <string name="pane_splits">Allures et Splits</string>
+    <string name="pane_fuel">Ravitaillement</string>
+    <string name="pane_vdot">Zones VDOT</string>
+    <string name="pane_ai">IA Parcours</string>
+
+    <string name="unit_km">KM</string>
+    <string name="unit_mi">MI</string>
+    <string name="tier_free">GRATUIT</string>
+    <string name="tier_pro">PRO</string>
+
+    <string name="action_export">Exporter et Imprimer</string>
+    <string name="action_settings">Paramètres et Sync</string>
+    <string name="action_upgrade_pro">Débloquer Pro</string>
+    <string name="action_new_plan">Nouveau Plan de Course</string>
+    <string name="action_save_plan">Enregistrer le Plan</string>
+    <string name="action_delete_plan">Supprimer le Plan</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_confirm">Confirmer</string>
+    <string name="action_copy_csv">Copier CSV</string>
+    <string name="action_share_summary">Partager la Carte</string>
+    <string name="action_print_wrist_band">Imprimer le Bracelet 1:1 PDF</string>
+    <string name="action_print_coach_sheet">Imprimer la Fiche Coach PDF</string>
+    <string name="action_restore_purchases">Restaurer les Achats</string>
+    <string name="action_sign_in_google">Se connecter avec Google</string>
+    <string name="action_sign_out">Se déconnecter</string>
+    <string name="action_sync_now">Synchroniser</string>
+
+    <string name="split_curve_title">Courbe d\'Allure et Ruban d\'Élévation</string>
+    <string name="split_curve_hint">Faites glisser les poignées Début, Milieu ou Fin pour sculpter le negative split</string>
+    <string name="handle_start">Début</string>
+    <string name="handle_mid">Milieu</string>
+    <string name="handle_finish">Fin</string>
+    <string name="first_half">1ère Moitié</string>
+    <string name="second_half">2ème Moitié</string>
+    <string name="negative_split_delta">Delta Split</string>
+
+    <string name="vdot_calculator_title">Calculateur VDOT Jack Daniels</string>
+    <string name="vdot_zones_title">Zones d\'Allure d\'Entraînement</string>
+    <string name="vdot_progression_title">Progression VDOT Multi-Saison (Pro)</string>
+    <string name="vdot_derating_title">Matrice de Correction Chaleur et Altitude (Pro)</string>
+    <string name="vdot_save_benchmark">Enregistrer un Test VDOT</string>
+
+    <string name="fuel_carbs_hr">Glucides (g/h)</string>
+    <string name="fuel_fluid_hr">Liquide (mL/h)</string>
+    <string name="fuel_sodium_hr">Sodium (mg/h)</string>
+    <string name="fuel_gel_interval">Intervalle de Gel (min)</string>
+
+    <string name="ai_title">Scanner IA de Parcours et Gels</string>
+    <string name="ai_subtitle">Analysez vos profils de dénivelé ou étiquettes de gels avec Gemini 2.5 Flash</string>
+    <string name="ai_pick_image">Choisir une Photo de Parcours/Gel</string>
+    <string name="ai_pick_pdf">Choisir un PDF de Dénivelé</string>
+    <string name="ai_run_demo">Analyser Montagne 50K Démo</string>
+    <string name="ai_apply_plan">Appliquer au Plan Actif</string>
+
+    <string name="pro_title">PaceBand Pro</string>
+    <string name="pro_subtitle">Bracelets étanches 1:1, IA Gemini, VDOT multi-saison et cloud sync</string>
+    <string name="pro_monthly">Mensuel — 3,99 $/mois</string>
+    <string name="pro_yearly">Annuel — 24,99 $/an (Meilleure Offre)</string>
+    <string name="pro_lifetime">Accès à Vie — 49,99 $</string>
+    <string name="pro_preview_toggle">Mode Débogage / QA Pro Preview</string>
+    <string name="pro_preview_subtitle">Prévisualiser les fonctions Pro sans Play Billing</string>
+
+    <string name="settings_title">Paramètres et Cloud</string>
+    <string name="settings_dynamic_color">Couleur Dynamique Material You</string>
+    <string name="settings_theme_mode">Apparence</string>
+    <string name="settings_backup_export">Exporter la Sauvegarde JSON</string>
+    <string name="settings_backup_import">Importer la Sauvegarde JSON</string>
+    <string name="settings_privacy_policy">Politique de Confidentialité</string>
+</resources>

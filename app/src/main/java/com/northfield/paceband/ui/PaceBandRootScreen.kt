@@ -1,0 +1,528 @@
+package com.northfield.paceband.ui
+
+import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.northfield.paceband.platform.WristBandPrintHelper
+import com.northfield.paceband.ui.components.SplitCurveRibbonCard
+import com.northfield.paceband.ui.panes.AiCoursePane
+import com.northfield.paceband.ui.panes.FuelPane
+import com.northfield.paceband.ui.panes.SplitsPane
+import com.northfield.paceband.ui.panes.VdotPane
+import com.northfield.paceband.ui.sheets.ExportPrintSheet
+import com.northfield.paceband.ui.sheets.NewPlanDialog
+import com.northfield.paceband.ui.sheets.PaywallSheet
+import com.northfield.paceband.ui.sheets.SettingsSyncSheet
+
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun PaceBandRootScreen(
+    state: PaceBandUiState,
+    viewModel: PaceBandViewModel,
+) {
+    val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val activeMessage = state.statusMessage ?: state.entitlement.statusMessage ?: state.cloudSync.statusMessage
+    LaunchedEffect(activeMessage) {
+        if (!activeMessage.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(activeMessage)
+            viewModel.clearStatusMessage()
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .semantics { testTagsAsResourceId = true }
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+    ) { innerPadding ->
+        if (state.isLoading) {
+            Box(
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+                contentAlignment = Alignment.Center,
+            ) {
+                CircularProgressIndicator()
+            }
+        } else {
+            WorkspaceBody(
+                state = state,
+                viewModel = viewModel,
+                onCopyCsv = {
+                    val csv = viewModel.exportCsvString()
+                    copyToClipboard(context, "PaceBand CSV", csv)
+                    viewModel.postMessage("Copied formula-safe CSV splits to clipboard.")
+                },
+                modifier = Modifier.fillMaxSize().padding(innerPadding),
+            )
+        }
+    }
+
+    ActiveDialogsAndSheets(
+        state = state,
+        viewModel = viewModel,
+        context = context,
+        activity = activity,
+    )
+}
+
+@Composable
+private fun WorkspaceBody(
+    state: PaceBandUiState,
+    viewModel: PaceBandViewModel,
+    onCopyCsv: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SwissTopHeaderRail(
+            useMetric = state.preferences.useMetric,
+            isPro = state.entitlement.isPro,
+            onToggleUnit = viewModel::toggleMetricUnit,
+            onOpenPaywall = { viewModel.setShowPaywallSheet(true) },
+            onOpenExport = { viewModel.setShowExportSheet(true) },
+            onOpenSettings = { viewModel.setShowSettingsSheet(true) },
+        )
+
+        PlanSelectorStrip(
+            plans = state.plans,
+            activePlanId = state.activePlan?.id,
+            onSelectPlan = viewModel::selectPlan,
+            onNewPlan = { viewModel.setShowNewPlanDialog(true) },
+        )
+
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isExpanded = maxWidth >= 600.dp
+            if (isExpanded) {
+                ExpandedSplitWorkspace(state, viewModel, onCopyCsv)
+            } else {
+                CompactTimelineWorkspace(state, viewModel, onCopyCsv)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExpandedSplitWorkspace(
+    state: PaceBandUiState,
+    viewModel: PaceBandViewModel,
+    onCopyCsv: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SplitCurveRibbonCard(
+                elevationProfile = state.elevationProfile,
+                earlyDeltaSecPerKm = state.activePlan?.earlyDeltaSecPerKm ?: 0.0,
+                midDeltaSecPerKm = state.activePlan?.midDeltaSecPerKm ?: 0.0,
+                lateDeltaSecPerKm = state.activePlan?.lateDeltaSecPerKm ?: 0.0,
+                splitSummary = state.splitSummary,
+                useMetric = state.preferences.useMetric,
+                onHandlesChanged = viewModel::updateSplitHandles,
+            )
+            SplitsPane(
+                plan = state.activePlan,
+                splitSummary = state.splitSummary,
+                fuelSummary = state.fuelSummary,
+                useMetric = state.preferences.useMetric,
+                onSelectPreset = viewModel::applyDistancePreset,
+                onSelectStrategy = viewModel::applySplitStrategyPreset,
+                onAdjustTargetTime = viewModel::updateTargetTime,
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PaneSwitcherBar(
+                activePane = state.activePane,
+                panes = listOf(WorkspacePane.FUEL, WorkspacePane.VDOT, WorkspacePane.AI),
+                onSelectPane = viewModel::selectPane,
+            )
+            ActivePaneContent(
+                pane = if (state.activePane == WorkspacePane.SPLITS) WorkspacePane.FUEL else state.activePane,
+                state = state,
+                viewModel = viewModel,
+                onCopyCsv = onCopyCsv,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompactTimelineWorkspace(
+    state: PaceBandUiState,
+    viewModel: PaceBandViewModel,
+    onCopyCsv: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (state.activePane == WorkspacePane.SPLITS || state.activePane == WorkspacePane.FUEL) {
+            SplitCurveRibbonCard(
+                elevationProfile = state.elevationProfile,
+                earlyDeltaSecPerKm = state.activePlan?.earlyDeltaSecPerKm ?: 0.0,
+                midDeltaSecPerKm = state.activePlan?.midDeltaSecPerKm ?: 0.0,
+                lateDeltaSecPerKm = state.activePlan?.lateDeltaSecPerKm ?: 0.0,
+                splitSummary = state.splitSummary,
+                useMetric = state.preferences.useMetric,
+                onHandlesChanged = viewModel::updateSplitHandles,
+            )
+        }
+        PaneSwitcherBar(
+            activePane = state.activePane,
+            panes = WorkspacePane.entries,
+            onSelectPane = viewModel::selectPane,
+        )
+        ActivePaneContent(
+            pane = state.activePane,
+            state = state,
+            viewModel = viewModel,
+            onCopyCsv = onCopyCsv,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun ActivePaneContent(
+    pane: WorkspacePane,
+    state: PaceBandUiState,
+    viewModel: PaceBandViewModel,
+    onCopyCsv: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (pane) {
+        WorkspacePane.SPLITS -> SplitsPane(
+            plan = state.activePlan,
+            splitSummary = state.splitSummary,
+            fuelSummary = state.fuelSummary,
+            useMetric = state.preferences.useMetric,
+            onSelectPreset = viewModel::applyDistancePreset,
+            onSelectStrategy = viewModel::applySplitStrategyPreset,
+            onAdjustTargetTime = viewModel::updateTargetTime,
+            modifier = modifier,
+        )
+        WorkspacePane.FUEL -> FuelPane(
+            plan = state.activePlan,
+            fuelSummary = state.fuelSummary,
+            useMetric = state.preferences.useMetric,
+            onUpdateFuelTargets = viewModel::updateFuelTargets,
+            onCopyCsv = onCopyCsv,
+            modifier = modifier,
+        )
+        WorkspacePane.VDOT -> VdotPane(
+            computedVdot = state.computedVdot,
+            zones = state.trainingZones,
+            benchmarks = state.benchmarks,
+            activePlan = state.activePlan,
+            deratedPace = state.deratedPaceResult,
+            useMetric = state.preferences.useMetric,
+            isPro = state.entitlement.isPro,
+            onComputeVdot = viewModel::calculateVdot,
+            onLogBenchmark = viewModel::logVdotBenchmark,
+            onUpdateEnvironment = viewModel::updateEnvironment,
+            onOpenPaywall = { viewModel.setShowPaywallSheet(true) },
+            modifier = modifier,
+        )
+        WorkspacePane.AI -> AiCoursePane(
+            aiAnalysis = state.aiAnalysis,
+            isBusy = state.aiBusy,
+            isPro = state.entitlement.isPro,
+            useMetric = state.preferences.useMetric,
+            onRunAiScan = viewModel::runAiCourseScan,
+            onApplyAnalysis = viewModel::applyAiAnalysisToActivePlan,
+            onOpenPaywall = { viewModel.setShowPaywallSheet(true) },
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun SwissTopHeaderRail(
+    useMetric: Boolean,
+    isPro: Boolean,
+    onToggleUnit: () -> Unit,
+    onOpenPaywall: () -> Unit,
+    onOpenExport: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.small)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = "PACEBAND",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilledTonalButton(
+                onClick = onToggleUnit,
+                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 40.dp).testTag("unit_toggle_button"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
+            ) {
+                Text(if (useMetric) "KM" else "MI", style = MaterialTheme.typography.labelLarge)
+            }
+            FilledTonalButton(
+                onClick = onOpenPaywall,
+                modifier = Modifier.sizeIn(minWidth = 54.dp, minHeight = 40.dp).testTag("tier_badge_button"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
+            ) {
+                Text(
+                    text = if (isPro) "PRO" else "FREE",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (isPro) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            IconButton(
+                onClick = onOpenExport,
+                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("header_export_button"),
+            ) {
+                Icon(Icons.Outlined.Print, contentDescription = "Export and print wrist pace-band")
+            }
+            IconButton(
+                onClick = onOpenSettings,
+                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("header_settings_button"),
+            ) {
+                Icon(Icons.Outlined.Settings, contentDescription = "Settings and cloud sync")
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlanSelectorStrip(
+    plans: List<com.northfield.paceband.data.local.RacePlanEntity>,
+    activePlanId: String?,
+    onSelectPlan: (String) -> Unit,
+    onNewPlan: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        plans.forEach { plan ->
+            FilterChip(
+                selected = plan.id == activePlanId,
+                onClick = { onSelectPlan(plan.id) },
+                label = { Text(plan.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.testTag("plan_chip_${plan.id}"),
+            )
+        }
+        FilledTonalButton(
+            onClick = onNewPlan,
+            modifier = Modifier.sizeIn(minHeight = 40.dp).testTag("new_plan_button"),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
+        ) {
+            Icon(Icons.Outlined.Add, contentDescription = "Create new race plan")
+            Spacer(modifier = Modifier.height(0.dp))
+            Text("Plan", style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PaneSwitcherBar(
+    activePane: WorkspacePane,
+    panes: List<WorkspacePane>,
+    onSelectPane: (WorkspacePane) -> Unit,
+) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        panes.forEach { pane ->
+            FilterChip(
+                selected = activePane == pane,
+                onClick = { onSelectPane(pane) },
+                label = { Text(pane.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                modifier = Modifier.testTag("pane_tab_${pane.name.lowercase()}"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ActiveDialogsAndSheets(
+    state: PaceBandUiState,
+    viewModel: PaceBandViewModel,
+    context: Context,
+    activity: Activity?,
+) {
+    if (state.showNewPlanDialog) {
+        NewPlanDialog(
+            onCreate = viewModel::createNewPlan,
+            onDismiss = { viewModel.setShowNewPlanDialog(false) },
+        )
+    }
+
+    if (state.showPaywallSheet) {
+        PaywallSheet(
+            entitlement = state.entitlement,
+            activity = activity,
+            onPurchase = viewModel::purchasePro,
+            onRestore = viewModel::restorePurchases,
+            onToggleProPreview = viewModel::setProPreviewEnabled,
+            onDismiss = { viewModel.setShowPaywallSheet(false) },
+        )
+    }
+
+    if (state.showExportSheet) {
+        ExportPrintSheet(
+            isPro = state.entitlement.isPro,
+            onCopyCsv = {
+                copyToClipboard(context, "PaceBand CSV", viewModel.exportCsvString())
+                viewModel.setShowExportSheet(false)
+                viewModel.postMessage("Copied formula-safe CSV splits to clipboard.")
+            },
+            onShareSummary = {
+                val summary = viewModel.exportShareText()
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, summary)
+                }
+                context.startActivity(Intent.createChooser(intent, "Share PaceBand Strategy"))
+                viewModel.setShowExportSheet(false)
+            },
+            onPrintWristBand = {
+                triggerWristBandPrint(activity, state, isCoach = false)
+                viewModel.setShowExportSheet(false)
+            },
+            onPrintCoachBriefing = {
+                triggerWristBandPrint(activity, state, isCoach = true)
+                viewModel.setShowExportSheet(false)
+            },
+            onOpenPaywall = {
+                viewModel.setShowExportSheet(false)
+                viewModel.setShowPaywallSheet(true)
+            },
+            onDismiss = { viewModel.setShowExportSheet(false) },
+        )
+    }
+
+    if (state.showSettingsSheet) {
+        SettingsSyncSheet(
+            themeMode = state.preferences.themeMode,
+            dynamicColor = state.preferences.dynamicColorEnabled,
+            isPro = state.entitlement.isPro,
+            cloudSync = state.cloudSync,
+            activity = activity,
+            onSelectTheme = viewModel::setThemeMode,
+            onToggleDynamicColor = viewModel::setDynamicColor,
+            onSignInGoogle = viewModel::signInWithGoogle,
+            onSyncNow = viewModel::syncCloudNow,
+            onSignOut = viewModel::signOutCloud,
+            onExportJson = viewModel::exportBackupJson,
+            onImportJson = viewModel::importBackupJson,
+            onToggleProPreview = viewModel::setProPreviewEnabled,
+            isProPreviewEnabled = state.entitlement.isProPreviewEnabled,
+            onDismiss = { viewModel.setShowSettingsSheet(false) },
+        )
+    }
+}
+
+private fun triggerWristBandPrint(
+    activity: Activity?,
+    state: PaceBandUiState,
+    isCoach: Boolean,
+) {
+    val act = activity ?: return
+    val plan = state.activePlan ?: return
+    val splits = state.splitSummary ?: return
+    WristBandPrintHelper.printWristBandPdf(
+        activity = act,
+        planName = plan.name,
+        targetTimeSeconds = plan.targetTimeSeconds,
+        vdot = plan.vdot,
+        useMetric = state.preferences.useMetric,
+        splitSummary = splits,
+        fuelEvents = state.fuelSummary?.events.orEmpty(),
+        isCoachBriefing = isCoach,
+    )
+}
+
+private fun copyToClipboard(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}

@@ -1,0 +1,1 @@
+Rilascio iniziale di PaceBand: calcolatore VDOT, fascette ritmo negative-split e piano di alimentazione.

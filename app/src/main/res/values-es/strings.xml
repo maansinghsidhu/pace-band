@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PaceBand</string>
+    <string name="widget_description">Cuenta regresiva de carrera y zonas de entrenamiento VDOT de hoy</string>
+    <string name="shortcut_vdot_short">Zonas VDOT</string>
+    <string name="shortcut_vdot_long">Abrir calculífadora de ritmos VDOT</string>
+    <string name="shortcut_fuel_short">Línea de Nutrición</string>
+    <string name="shortcut_fuel_long">Abrir cronograma de geles y combustible</string>
+
+    <string name="pane_splits">Tiempos y Ritmos</string>
+    <string name="pane_fuel">Línea de Nutrición</string>
+    <string name="pane_vdot">Zonas VDOT</string>
+    <string name="pane_ai">Ruta IA</string>
+
+    <string name="unit_km">KM</string>
+    <string name="unit_mi">MI</string>
+    <string name="tier_free">GRATIS</string>
+    <string name="tier_pro">PRO</string>
+
+    <string name="action_export">Exportar e Imprimir</string>
+    <string name="action_settings">Ajustes y Sincronización</string>
+    <string name="action_upgrade_pro">Desbloquear Pro</string>
+    <string name="action_new_plan">Nuevo Plan de Carrera</string>
+    <string name="action_save_plan">Guardar Plan</string>
+    <string name="action_delete_plan">Eliminar Plan</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="action_copy_csv">Copiar CSV</string>
+    <string name="action_share_summary">Compartir Tarjeta</string>
+    <string name="action_print_wrist_band">Imprimir Pulsera 1:1 PDF</string>
+    <string name="action_print_coach_sheet">Imprimir Hoja de Entrenador PDF</string>
+    <string name="action_restore_purchases">Restaurar Compras</string>
+    <string name="action_sign_in_google">Iniciar sesión con Google</string>
+    <string name="action_sign_out">Cerrar sesión</string>
+    <string name="action_sync_now">Sincronizar ahora</string>
+
+    <string name="split_curve_title">Curva de Ritmo y Elevación Ribbon</string>
+    <string name="split_curve_hint">Arrastra los tiradores de Inicio, Mitad o Final para esculpir el split negativo</string>
+    <string name="handle_start">Inicio</string>
+    <string name="handle_mid">Mitad</string>
+    <string name="handle_finish">Final</string>
+    <string name="first_half">1ra Mitad</string>
+    <string name="second_half">2da Mitad</string>
+    <string name="negative_split_delta">Diferencial</string>
+
+    <string name="vdot_calculator_title">Calculadora VDOT de Jack Daniels</string>
+    <string name="vdot_zones_title">Zonas de Ritmo de Entrenamiento</string>
+    <string name="vdot_progression_title">Progresión VDOT Multitemporada (Pro)</string>
+    <string name="vdot_derating_title">Matriz de Corrección por Calor y Altitud (Pro)</string>
+    <string name="vdot_save_benchmark">Registrar Test VDOT</string>
+
+    <string name="fuel_carbs_hr">Carbos (g/h)</string>
+    <string name="fuel_fluid_hr">Líquido (mL/h)</string>
+    <string name="fuel_sodium_hr">Sodio (mg/h)</string>
+    <string name="fuel_gel_interval">Intervalo de Gel (min)</string>
+
+    <string name="ai_title">Escáner IA de Ruta y Geles</string>
+    <string name="ai_subtitle">Analiza perfiles de elevación en PDF/imagen o envolturas con Gemini 2.5 Flash</string>
+    <string name="ai_pick_image">Elegir Foto de Ruta o Gel</string>
+    <string name="ai_pick_pdf">Elegir PDF de Elevación</string>
+    <string name="ai_run_demo">Analizar Montaña 50K Demo</string>
+    <string name="ai_apply_plan">Aplicar al Plan Activo</string>
+
+    <string name="pro_title">PaceBand Pro</string>
+    <string name="pro_subtitle">Pulseras 1:1 impermeables, escáner IA, VDOT multitemporada y respaldo en la nube</string>
+    <string name="pro_monthly">Mensual — $3.99/mes</string>
+    <string name="pro_yearly">Anual — $24.99/año (Mejor Valor)</string>
+    <string name="pro_lifetime">Acceso Vitalicio — $49.99</string>
+    <string name="pro_preview_toggle">Modo Depuración / QA Pro Preview</string>
+    <string name="pro_preview_subtitle">Prueba funciones Pro sin Google Play Billing</string>
+
+    <string name="settings_title">Ajustes y Nube</string>
+    <string name="settings_dynamic_color">Color Dinámico Material You</string>
+    <string name="settings_theme_mode">Apariencia</string>
+    <string name="settings_backup_export">Exportar Respaldo JSON</string>
+    <string name="settings_backup_import">Importar Respaldo JSON</string>
+    <string name="settings_privacy_policy">Política de Privacidad</string>
+</resources>

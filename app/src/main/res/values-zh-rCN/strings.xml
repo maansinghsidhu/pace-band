@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PaceBand</string>
+    <string name="widget_description">比赛倒计时与今日 VDOT 训练配速区间</string>
+    <string name="shortcut_vdot_short">VDOT 区间</string>
+    <string name="shortcut_vdot_long">打开 VDOT 配速计算器</string>
+    <string name="shortcut_fuel_short">补给时间轴</string>
+    <string name="shortcut_fuel_long">打开能量胶与水分补给计划</string>
+
+    <string name="pane_splits">分段配速</string>
+    <string name="pane_fuel">补给计划</string>
+    <string name="pane_vdot">VDOT 区间</string>
+    <string name="pane_ai">AI 赛道分析</string>
+
+    <string name="unit_km">公里</string>
+    <string name="unit_mi">英里</string>
+    <string name="tier_free">免费版</string>
+    <string name="tier_pro">PRO 专业版</string>
+
+    <string name="action_export">导出与打印</string>
+    <string name="action_settings">设置与同步</string>
+    <string name="action_upgrade_pro">解锁 Pro 专业版</string>
+    <string name="action_new_plan">新建比赛计划</string>
+    <string name="action_save_plan">保存计划</string>
+    <string name="action_delete_plan">删除计划</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_confirm">确认</string>
+    <string name="action_copy_csv">复制 CSV</string>
+    <string name="action_share_summary">分享配速卡片</string>
+    <string name="action_print_wrist_band">打印 1:1 腕带 PDF</string>
+    <string name="action_print_coach_sheet">打印教练备忘 PDF</string>
+    <string name="action_restore_purchases">恢复购买</string>
+    <string name="action_sign_in_google">使用 Google 账号登录</string>
+    <string name="action_sign_out">退出登录</string>
+    <string name="action_sync_now">立即同步云端</string>
+
+    <string name="split_curve_title">配速曲线与海拔丝带</string>
+    <string name="split_curve_hint">拖动起点、中点或终点手柄来塑形负配速 (Negative Split)</string>
+    <string name="handle_start">起点</string>
+    <string name="handle_mid">中点</string>
+    <string name="handle_finish">终点</string>
+    <string name="first_half">前半程</string>
+    <string name="second_half">后半程</string>
+    <string name="negative_split_delta">配速差</string>
+
+    <string name="vdot_calculator_title">杰克·丹尼尔斯 VDOT 计算器</string>
+    <string name="vdot_zones_title">训练配速区间</string>
+    <string name="vdot_progression_title">多赛季 VDOT 进阶追踪 (Pro)</string>
+    <string name="vdot_derating_title">酷暑与高海拔配速折算矩阵 (Pro)</string>
+    <string name="vdot_save_benchmark">记录 VDOT 测试成绩</string>
+
+    <string name="fuel_carbs_hr">碳水 (g/小时)</string>
+    <string name="fuel_fluid_hr">水分 (ml/小时)</string>
+    <string name="fuel_sodium_hr">钠盐 (mg/小时)</string>
+    <string name="fuel_gel_interval">能量胶间隔 (分钟)</string>
+
+    <string name="ai_title">AI 赛道与能量胶扫描仪</string>
+    <string name="ai_subtitle">使用 Gemini 2.5 Flash 解析赛道海拔 PDF 或能量胶包装成分</string>
+    <string name="ai_pick_image">选择赛道 / 能量胶照片</string>
+    <string name="ai_pick_pdf">选择海拔 PDF 文件</string>
+    <string name="ai_run_demo">分析山地 50K 演示</string>
+    <string name="ai_apply_plan">应用至当前比赛计划</string>
+
+    <string name="pro_title">PaceBand Pro 专业版</string>
+    <string name="pro_subtitle">防水 1:1 腕带 PDF、Gemini AI 赛道解析、多赛季 VDOT 与加密云同步</string>
+    <string name="pro_monthly">月度订阅 — $3.99/月</string>
+    <string name="pro_yearly">年度订阅 — $24.99/年 (超值推荐)</string>
+    <string name="pro_lifetime">永久买断 — $49.99</string>
+    <string name="pro_preview_toggle">调试 / QA Pro 预览模式</string>
+    <string name="pro_preview_subtitle">在无 Google Play 结算时离线预览所有 Pro 功能</string>
+
+    <string name="settings_title">设置与云端同步</string>
+    <string name="settings_dynamic_color">Material You 动态取色</string>
+    <string name="settings_theme_mode">外观主题</string>
+    <string name="settings_backup_export">导出 JSON 备份</string>
+    <string name="settings_backup_import">导入 JSON 备份</string>
+    <string name="settings_privacy_policy">隐私政策</string>
+</resources>
