@@ -95,6 +95,7 @@ class PaceBandViewModel(
     val uiState: StateFlow<PaceBandUiState> = _uiState.asStateFlow()
 
     private var persistJob: Job? = null
+
     @Volatile
     private var hasPendingLocalPlanEdit = false
 
