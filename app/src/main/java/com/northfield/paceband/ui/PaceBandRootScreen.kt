@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -220,6 +218,11 @@ private fun CompactTimelineWorkspace(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        PaneSwitcherBar(
+            activePane = state.activePane,
+            panes = WorkspacePane.entries,
+            onSelectPane = viewModel::selectPane,
+        )
         if (state.activePane == WorkspacePane.SPLITS || state.activePane == WorkspacePane.FUEL) {
             SplitCurveRibbonCard(
                 elevationProfile = state.elevationProfile,
@@ -231,11 +234,6 @@ private fun CompactTimelineWorkspace(
                 onHandlesChanged = viewModel::updateSplitHandles,
             )
         }
-        PaneSwitcherBar(
-            activePane = state.activePane,
-            panes = WorkspacePane.entries,
-            onSelectPane = viewModel::selectPane,
-        )
         ActivePaneContent(
             pane = state.activePane,
             state = state,
@@ -395,17 +393,17 @@ private fun PlanSelectorStrip(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PaneSwitcherBar(
     activePane: WorkspacePane,
     panes: List<WorkspacePane>,
     onSelectPane: (WorkspacePane) -> Unit,
 ) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         panes.forEach { pane ->
             FilterChip(

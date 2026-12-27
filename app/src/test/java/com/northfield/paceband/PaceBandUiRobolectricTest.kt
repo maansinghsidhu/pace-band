@@ -10,8 +10,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h915dp-xxhdpi")
 class PaceBandUiRobolectricTest {
 
     @get:Rule
@@ -33,6 +35,9 @@ class PaceBandUiRobolectricTest {
             composeRule.onAllNodesWithTag("pane_tab_vdot").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("pane_tab_vdot").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("vdot_dist_five_k").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("vdot_dist_five_k").performClick()
         composeRule.onNodeWithTag("vdot_minutes_input").performTextReplacement("20")
         composeRule.onNodeWithTag("vdot_seconds_input").performTextReplacement("00")
@@ -49,8 +54,16 @@ class PaceBandUiRobolectricTest {
             composeRule.onAllNodesWithTag("tier_badge_button").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("tier_badge_button").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("pro_preview_switch").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("pro_preview_switch").performClick()
+        composeRule.onNodeWithTag("sheet_close_button").performClick()
+
         composeRule.onNodeWithTag("pane_tab_ai").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("ai_analyze_sample_button").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("ai_analyze_sample_button").performClick()
 
         composeRule.waitUntil(timeoutMillis = 5_000L) {

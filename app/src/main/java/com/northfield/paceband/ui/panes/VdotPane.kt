@@ -130,31 +130,7 @@ private fun VdotCalculatorCard(
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column {
-                Text(
-                    text = "JACK DANIELS VDOT",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = UnitFormatters.formatDecimal(computedVdot, 1),
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("vdot_score_text"),
-                )
-            }
-            OutlinedButton(
-                onClick = onLogBenchmark,
-                modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("vdot_log_benchmark_button"),
-            ) {
-                Text("Log Benchmark")
-            }
-        }
+        VdotScoreHeader(computedVdot = computedVdot, onLogBenchmark = onLogBenchmark)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val presets = listOf(RacePreset.FIVE_K, RacePreset.TEN_K, RacePreset.HALF_MARATHON, RacePreset.MARATHON)
             presets.forEach { preset ->
@@ -199,6 +175,38 @@ private fun VdotCalculatorCard(
             ) {
                 Text("Apply to Race Goal")
             }
+        }
+    }
+}
+
+@Composable
+private fun VdotScoreHeader(
+    computedVdot: Double,
+    onLogBenchmark: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column {
+            Text(
+                text = "JACK DANIELS VDOT",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = UnitFormatters.formatDecimal(computedVdot, 1),
+                style = MaterialTheme.typography.displaySmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("vdot_score_text"),
+            )
+        }
+        OutlinedButton(
+            onClick = onLogBenchmark,
+            modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("vdot_log_benchmark_button"),
+        ) {
+            Text("Log Benchmark")
         }
     }
 }

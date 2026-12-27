@@ -124,7 +124,19 @@ fun PaywallSheet(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("PaceBand Pro", style = MaterialTheme.typography.headlineSmall)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("PaceBand Pro", style = MaterialTheme.typography.headlineSmall)
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("sheet_close_button"),
+                ) {
+                    Text("Done")
+                }
+            }
             Text(
                 text = "Waterproof 1:1 wrist pace-band PDFs, Gemini 2.5 Flash course & gel scanner, " +
                     "multi-season VDOT, heat/altitude derating, unlimited plans, and Firestore sync.",
