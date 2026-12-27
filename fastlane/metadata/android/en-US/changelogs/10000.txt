@@ -1,0 +1,1 @@
+Initial release of PaceBand: VDOT training calculator, interactive negative-split pace bands, fuel timeline, and offline-first endurance training tools.

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PaceBand</string>
+    <string name="widget_description">Wettkampf-Countdown und heutige VDOT-Trainingstempozonen</string>
+    <string name="shortcut_vdot_short">VDOT Zonen</string>
+    <string name="shortcut_vdot_long">VDOT-Pace-Rechner öffnen</string>
+    <string name="shortcut_fuel_short">Verpflegungsplan</string>
+    <string name="shortcut_fuel_long">Gel- und Flüssigkeits-Timeline öffnen</string>
+
+    <string name="pane_splits">Kilometersplits</string>
+    <string name="pane_fuel">Verpflegung</string>
+    <string name="pane_vdot">VDOT Zonen</string>
+    <string name="pane_ai">KI Strecken-Analyse</string>
+
+    <string name="unit_km">KM</string>
+    <string name="unit_mi">MI</string>
+    <string name="tier_free">GRATIS</string>
+    <string name="tier_pro">PRO</string>
+
+    <string name="action_export">Exportieren &amp; Drucken</string>
+    <string name="action_settings">Einstellungen &amp; Sync</string>
+    <string name="action_upgrade_pro">Pro Freischalten</string>
+    <string name="action_new_plan">Neuer Rennplan</string>
+    <string name="action_save_plan">Plan Speichern</string>
+    <string name="action_delete_plan">Plan Löschen</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_confirm">Bestätigen</string>
+    <string name="action_copy_csv">CSV Kopieren</string>
+    <string name="action_share_summary">Pace-Karte Teilen</string>
+    <string name="action_print_wrist_band">1:1 Handgelenkband PDF Drucken</string>
+    <string name="action_print_coach_sheet">Trainerbriefing PDF Drucken</string>
+    <string name="action_restore_purchases">Käufe Wiederherstellen</string>
+    <string name="action_sign_in_google">Mit Google Anmelden</string>
+    <string name="action_sign_out">Abmelden</string>
+    <string name="action_sync_now">Jetzt Synchronisieren</string>
+
+    <string name="split_curve_title">Split-Kurve &amp; Höhenprofil-Ribbon</string>
+    <string name="split_curve_hint">Ziehe Start-, Mitte- oder Zielregler, um den Negative Split anzupassen</string>
+    <string name="handle_start">Start</string>
+    <string name="handle_mid">Mitte</string>
+    <string name="handle_finish">Ziel</string>
+    <string name="first_half">1. Hälfte</string>
+    <string name="second_half">2. Hälfte</string>
+    <string name="negative_split_delta">Split Delta</string>
+
+    <string name="vdot_calculator_title">Jack Daniels VDOT Rechner</string>
+    <string name="vdot_zones_title">Trainingstempozonen</string>
+    <string name="vdot_progression_title">Saisonübergreifende VDOT Progression (Pro)</string>
+    <string name="vdot_derating_title">Hitze- &amp; Höhenanpassungs-Matrix (Pro)</string>
+    <string name="vdot_save_benchmark">VDOT Benchmark Speichern</string>
+
+    <string name="fuel_carbs_hr">Kohlenhydrate (g/Std)</string>
+    <string name="fuel_fluid_hr">Flüssigkeit (ml/Std)</string>
+    <string name="fuel_sodium_hr">Natrium (mg/Std)</string>
+    <string name="fuel_gel_interval">Gel-Intervall (Min)</string>
+
+    <string name="ai_title">KI Strecken- &amp; Gelflaschen-Scanner</string>
+    <string name="ai_subtitle">Analysiere Höhenprofile oder Gel-Verpackungen mit Gemini 2.5 Flash</string>
+    <string name="ai_pick_image">Strecken- / Gel-Foto Wählen</string>
+    <string name="ai_pick_pdf">Höhenprofil PDF Wählen</string>
+    <string name="ai_run_demo">Demo Berg-50K Analysieren</string>
+    <string name="ai_apply_plan">Auf Rennplan Anwenden</string>
+
+    <string name="pro_title">PaceBand Pro</string>
+    <string name="pro_subtitle">Wasserfeste 1:1 Bänder, Gemini KI, VDOT Progression &amp; Cloud Sync</string>
+    <string name="pro_monthly">Monatlich — 3,99 $/Mo</string>
+    <string name="pro_yearly">Jährlich — 24,99 $/Jahr (Bestes Angebot)</string>
+    <string name="pro_lifetime">Lebenslanger Zugriff — 49,99 $</string>
+    <string name="pro_preview_toggle">Debug / QA Pro Vorschau-Modus</string>
+    <string name="pro_preview_subtitle">Teste Pro-Funktionen offline ohne Google Play Billing</string>
+
+    <string name="settings_title">Einstellungen &amp; Cloud</string>
+    <string name="settings_dynamic_color">Material You Dynamische Farben</string>
+    <string name="settings_theme_mode">Darstellung</string>
+    <string name="settings_backup_export">JSON Backup Exportieren</string>
+    <string name="settings_backup_import">JSON Backup Importieren</string>
+    <string name="settings_privacy_policy">Datenschutzrichtlinie</string>
+</resources>

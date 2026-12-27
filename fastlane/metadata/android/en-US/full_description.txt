@@ -1,0 +1,12 @@
+PaceBand is the ultimate offline-first endurance training and race pacing companion for runners, marathoners, and ultra-endurance athletes. Built around Jack Daniels\' scientifically proven VDOT velocity equations and grade-adjusted trail pacing (GAP), PaceBand gives you professional-grade race preparation with zero ads and zero mandatory login walls.
+
+KEY FEATURES:
+- VDOT Training Pace Zones: Calculate your exact Easy, Marathon, Threshold, Interval, and Repetition paces from any recent race or time trial.
+- Interactive Negative-Split Ribbon Canvas: Sculpt your race strategy by dragging start, midpoint, and finish elevation handles with live haptic feedback and instant split recalculation.
+- Race Fuel & Gel Timeline: Plan exact hourly carbohydrate (g/hr), fluid (mL/hr), and sodium (mg/hr) intake intervals synced to aid-station markers.
+- Printable 1:1 Wrist Pace-Band PDF: Generate waterproof, cut-and-fold tyvek wrist bands with aid-station checkpoints and gel alarms.
+- Gemini 2.5 Flash AI Course Scanner: Import course elevation PDFs or gel wrapper nutrition labels for instant AI-structured pacing and fueling recommendations.
+- Encrypted Cloud Sync & Backup: Securely backup and sync your race plans across devices with optional Google Sign-In and Cloud Firestore.
+- Glance Widget & Shortcuts: Track race countdowns and today\'s prescribed training zones directly from your home screen.
+
+Designed with Swiss utility aesthetics and strict offline privacy. Download PaceBand Pro to unlock multi-season VDOT progression curves, heat/altitude derating matrices, and unlimited saved race plans.

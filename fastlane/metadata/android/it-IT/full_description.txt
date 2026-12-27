@@ -1,0 +1,10 @@
+PaceBand è il compagno definitivo di allenamento e gestione del ritmo per runner e maratoneti. Basato sulle equazioni VDOT di Jack Daniels, offre preparazione professionale offline e senza pubblicità.
+
+CARATTERISTICHE PRINCIPALI:
+- Zone VDOT: Calcola ritmi esatti di Easy, Marathon, Threshold e Interval.
+- Canvas Negative-Split Interattivo: Modella la tua strategia con maniglie di elevazione.
+- Timeline Alimentazione: Pianifica carboidrati (g/h), liquidi e sodio per ristoro.
+- PDF Fascetta Polso 1:1: Genera strisce impermeabili da polso per la gara.
+- Scanner IA Gemini 2.5 Flash: Analizza altimetrie e etichette gel.
+- Sincronizzazione Cloud: Salva i tuoi piani di gara in modo sicuro.
+- Widget Glance: Countdown e zone di ritmo direttamente sulla schermata home.

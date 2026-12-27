@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PaceBand</string>
+    <string name="widget_description">Contagem regressiva e zonas VDOT de treino de hoje</string>
+    <string name="shortcut_vdot_short">Zonas VDOT</string>
+    <string name="shortcut_vdot_long">Abrir calculadora de ritmo VDOT</string>
+    <string name="shortcut_fuel_short">Linha de Nutrição</string>
+    <string name="shortcut_fuel_long">Abrir cronograma de géis e carboidratos</string>
+
+    <string name="pane_splits">Ritmos e Parciais</string>
+    <string name="pane_fuel">Linha de Nutrição</string>
+    <string name="pane_vdot">Zonas VDOT</string>
+    <string name="pane_ai">IA Altimetria</string>
+
+    <string name="unit_km">KM</string>
+    <string name="unit_mi">MI</string>
+    <string name="tier_free">GRÁTIS</string>
+    <string name="tier_pro">PRO</string>
+
+    <string name="action_export">Exportar e Imprimir</string>
+    <string name="action_settings">Configurações e Nuvem</string>
+    <string name="action_upgrade_pro">Desbloquear Pro</string>
+    <string name="action_new_plan">Novo Plano de Corrida</string>
+    <string name="action_save_plan">Salvar Plano</string>
+    <string name="action_delete_plan">Excluir Plano</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="action_copy_csv">Copiar CSV</string>
+    <string name="action_share_summary">Compartilhar Cartão</string>
+    <string name="action_print_wrist_band">Imprimir Pulseira 1:1 PDF</string>
+    <string name="action_print_coach_sheet">Imprimir Ficha do Técnico PDF</string>
+    <string name="action_restore_purchases">Restaurar Compras</string>
+    <string name="action_sign_in_google">Entrar com o Google</string>
+    <string name="action_sign_out">Sair</string>
+    <string name="action_sync_now">Sincronizar Agora</string>
+
+    <string name="split_curve_title">Curva de Ritmo e Fita de Altimetria</string>
+    <string name="split_curve_hint">Arraste os pontos Início, Meio ou Fim para esculpir o negative split</string>
+    <string name="handle_start">Início</string>
+    <string name="handle_mid">Meio</string>
+    <string name="handle_finish">Fim</string>
+    <string name="first_half">1ª Metade</string>
+    <string name="second_half">2ª Metade</string>
+    <string name="negative_split_delta">Diferencial</string>
+
+    <string name="vdot_calculator_title">Calculadora VDOT Jack Daniels</string>
+    <string name="vdot_zones_title">Zonas de Ritmo de Treinamento</string>
+    <string name="vdot_progression_title">Progressão VDOT Multitemporada (Pro)</string>
+    <string name="vdot_derating_title">Matriz de Correção de Calor e Altitude (Pro)</string>
+    <string name="vdot_save_benchmark">Registrar Teste VDOT</string>
+
+    <string name="fuel_carbs_hr">Carbo (g/h)</string>
+    <string name="fuel_fluid_hr">Líquido (mL/h)</string>
+    <string name="fuel_sodium_hr">Sódio (mg/h)</string>
+    <string name="fuel_gel_interval">Intervalo de Gel (min)</string>
+
+    <string name="ai_title">Scanner IA de Percurso e Géis</string>
+    <string name="ai_subtitle">Analise PDFs de altimetria ou rótulos com Gemini 2.5 Flash</string>
+    <string name="ai_pick_image">Escolher Foto de Percurso/Gel</string>
+    <string name="ai_pick_pdf">Escolher PDF de Altimetria</string>
+    <string name="ai_run_demo">Analisar Montanha 50K Demo</string>
+    <string name="ai_apply_plan">Aplicar ao Plano Ativo</string>
+
+    <string name="pro_title">PaceBand Pro</string>
+    <string name="pro_subtitle">Pulseiras à prova d\'água 1:1, IA Gemini, VDOT multitemporada e nuvem</string>
+    <string name="pro_monthly">Mensal — R$ 3,99/mês</string>
+    <string name="pro_yearly">Anual — R$ 24,99/ano (Melhor Valor)</string>
+    <string name="pro_lifetime">Acesso Vitalício — R$ 49,99</string>
+    <string name="pro_preview_toggle">Modo Depuração / QA Pro Preview</string>
+    <string name="pro_preview_subtitle">Testar recursos Pro sem Google Play Billing</string>
+
+    <string name="settings_title">Configurações e Nuvem</string>
+    <string name="settings_dynamic_color">Cor Dinâmica Material You</string>
+    <string name="settings_theme_mode">Aparência</string>
+    <string name="settings_backup_export">Exportar Backup JSON</string>
+    <string name="settings_backup_import">Importar Backup JSON</string>
+    <string name="settings_privacy_policy">Política de Privacidade</string>
+</resources>

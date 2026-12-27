@@ -1,0 +1,1 @@
+Sortie initiale de PaceBand : calculateur VDOT, bracelets negative-split interactifs et plan de ravitaillement.

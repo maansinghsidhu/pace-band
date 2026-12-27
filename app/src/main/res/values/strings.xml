@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PaceBand</string>
+    <string name="widget_description">Target race countdown and today\'s VDOT training pace zones</string>
+    <string name="shortcut_vdot_short">VDOT Zones</string>
+    <string name="shortcut_vdot_long">Open VDOT Pace Zone Calculator</string>
+    <string name="shortcut_fuel_short">Fuel Timeline</string>
+    <string name="shortcut_fuel_long">Open Race Fuel &amp; Gel Timeline</string>
+
+    <string name="pane_splits">Pace Splits</string>
+    <string name="pane_fuel">Fuel Timeline</string>
+    <string name="pane_vdot">VDOT Zones</string>
+    <string name="pane_ai">AI Course</string>
+
+    <string name="unit_km">KM</string>
+    <string name="unit_mi">MI</string>
+    <string name="tier_free">FREE</string>
+    <string name="tier_pro">PRO</string>
+
+    <string name="action_export">Export &amp; Print</string>
+    <string name="action_settings">Settings &amp; Sync</string>
+    <string name="action_upgrade_pro">Unlock Pro</string>
+    <string name="action_new_plan">New Race Plan</string>
+    <string name="action_save_plan">Save Plan</string>
+    <string name="action_delete_plan">Delete Plan</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_copy_csv">Copy CSV</string>
+    <string name="action_share_summary">Share Pace Card</string>
+    <string name="action_print_wrist_band">Print 1:1 Wrist Band PDF</string>
+    <string name="action_print_coach_sheet">Print Coach Briefing PDF</string>
+    <string name="action_restore_purchases">Restore Purchases</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_sync_now">Sync Cloud Now</string>
+
+    <string name="split_curve_title">Split-Curve &amp; Elevation Ribbon</string>
+    <string name="split_curve_hint">Drag Start, Mid, or Finish handles to sculpt negative split</string>
+    <string name="handle_start">Start</string>
+    <string name="handle_mid">Mid</string>
+    <string name="handle_finish">Finish</string>
+    <string name="first_half">1st Half</string>
+    <string name="second_half">2nd Half</string>
+    <string name="negative_split_delta">Split Delta</string>
+
+    <string name="vdot_calculator_title">Jack Daniels VDOT Calculator</string>
+    <string name="vdot_zones_title">Training Pace Zones</string>
+    <string name="vdot_progression_title">Multi-Season VDOT Progression (Pro)</string>
+    <string name="vdot_derating_title">Heat &amp; Altitude Derating Matrix (Pro)</string>
+    <string name="vdot_save_benchmark">Log VDOT Benchmark</string>
+
+    <string name="fuel_carbs_hr">Carbs (g/hr)</string>
+    <string name="fuel_fluid_hr">Fluid (mL/hr)</string>
+    <string name="fuel_sodium_hr">Sodium (mg/hr)</string>
+    <string name="fuel_gel_interval">Gel Interval (min)</string>
+
+    <string name="ai_title">AI Course &amp; Gel Label Scanner</string>
+    <string name="ai_subtitle">Parse course elevation images/PDFs or gel nutrition wrappers with Gemini 2.5 Flash</string>
+    <string name="ai_pick_image">Pick Course / Gel Photo</string>
+    <string name="ai_pick_pdf">Pick Elevation PDF</string>
+    <string name="ai_run_demo">Analyze Sample Mountain 50K</string>
+    <string name="ai_apply_plan">Apply to Active Race Plan</string>
+
+    <string name="pro_title">PaceBand Pro</string>
+    <string name="pro_subtitle">Waterproof 1:1 wrist bands, Gemini course parser, multi-season VDOT &amp; encrypted cloud sync</string>
+    <string name="pro_monthly">Monthly — $3.99/mo</string>
+    <string name="pro_yearly">Annual — $24.99/yr (Best Value)</string>
+    <string name="pro_lifetime">Lifetime Unlock — $49.99</string>
+    <string name="pro_preview_toggle">Debug / QA Pro Preview Mode</string>
+    <string name="pro_preview_subtitle">Preview all Pro features offline without Play Billing</string>
+
+    <string name="settings_title">Settings &amp; Cloud Sync</string>
+    <string name="settings_dynamic_color">Material You Dynamic Color</string>
+    <string name="settings_theme_mode">Appearance</string>
+    <string name="settings_backup_export">Export JSON Backup</string>
+    <string name="settings_backup_import">Import JSON Backup</string>
+    <string name="settings_privacy_policy">Privacy Policy</string>
+</resources>

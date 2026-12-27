@@ -1,0 +1,10 @@
+PaceBand, koŞucular ve maratoncular için çevrimdışı öncelikli dayanıklılık antrenmanı ve yarış temposu arkadaşıdır. Jack Daniels VDOT denklemlerine dayanan uygulama, reklamsız profesyonel yarış hazırlığı sunar.
+
+TEMEL ÖZELLİKLER:
+- VDOT Tempo Bölgeleri: Easy, Marathon, Threshold ve Interval tempolarnı hesaplayın.
+- İnteraktif Negative-Split Kurdelesi: Başlangıç, orta ve bitiş noktalarını sürükleyerek stratejinizi oluşturun.
+- Beslenme & Jel Zaman Çizelgesi: Saatlik karbonhidrat (g/saat), sıvı ve sodyum alımını planlayın.
+- 1:1 Bileklik PDF Çıktısı: Su geçirmez tyvek yarış bileklikleri oluşturun.
+- Gemini 2.5 Flash Yapay Zeka Tarayıcı: Yükseklik PDF'lerini ve jel etiketlerini analiz edin.
+- Güvenli Bulut Senkronizasyonu: Yarış planlarınızı bulutta yedekleyin.
+- Glance Widget: Yarış geri sayımını ve bugünün tempo bölgelerini ana ekrandan takip edin.

@@ -1,0 +1,10 @@
+PaceBand ist der ultimative Offline-Training- und Wettkampfbegleiter für Läufer und Marathonläufern. Basierend auf Jack Daniels VDOT-Gleichungen bietet es professionelle Vorbereitung ohne Werbung.
+
+HAUPTMERKMALE:
+- VDOT-Zonen: Berechne exakte Easy-, Marathon-, Threshold- und Interval-Tempos.
+- Interaktives Negative-Split Ribbon: Passe deine Rennstrategie per Touch an.
+- Verpflegungs-Timeline: Plane Kohlenhydrate (g/h), Flüssigkeit und Natrium.
+- 1:1 Handgelenkband PDF: Erstelle wasserfeste Tyvek-Armbänder für das Rennen.
+- Gemini 2.5 Flash KI-Scanner: Analysiere Höhenprofile und Gel-Etiketten.
+- Sichere Cloud-Synchronisation: Sichere deine Rennpläne geräteübergreifend.
+- Glance Widget: Countdown und Trainingzonen direkt auf dem Startbildschirm.

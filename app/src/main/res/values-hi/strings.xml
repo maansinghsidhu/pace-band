@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PaceBand</string>
+    <string name="widget_description">दौड़ का काउंटडाउन और आज के VDOT प्रशिक्षण गति क्षेत्र</string>
+    <string name="shortcut_vdot_short">VDOT ज़ोन</string>
+    <string name="shortcut_vdot_long">VDOT पेस कैलकुलेटर खोलें</string>
+    <string name="shortcut_fuel_short">फ्यूल टाइमलाइन</string>
+    <string name="shortcut_fuel_long">रेस जेल और हाइड्रेशन शेड्यूल खोलें</string>
+
+    <string name="pane_splits">पेस Splits</string>
+    <string name="pane_fuel">फ्यूल योजना</string>
+    <string name="pane_vdot">VDOT ज़ोन</string>
+    <string name="pane_ai">AI कोर्स स्कैनर</string>
+
+    <string name="unit_km">किमी</string>
+    <string name="unit_mi">मील</string>
+    <string name="tier_free">मुफ़्त</string>
+    <string name="tier_pro">PRO</string>
+
+    <string name="action_export">निर्यात और प्रिंट</string>
+    <string name="action_settings">सेटिंग्स और सिंक</string>
+    <string name="action_upgrade_pro">Pro अनलॉक करें</string>
+    <string name="action_new_plan">नया रेस प्लान</string>
+    <string name="action_save_plan">प्लान सहेजें</string>
+    <string name="action_delete_plan">प्लान हटाएं</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_confirm">पुष्टि करें</string>
+    <string name="action_copy_csv">CSV कॉपी करें</string>
+    <string name="action_share_summary">पेस कार्ड साझा करें</string>
+    <string name="action_print_wrist_band">1:1 कलाई बैंड PDF प्रिंट करें</string>
+    <string name="action_print_coach_sheet">कोच ब्रीफिंग PDF प्रिंट करें</string>
+    <string name="action_restore_purchases">खरीद पुनर्स्थापित करें</string>
+    <string name="action_sign_in_google">Google से साइन इन करें</string>
+    <string name="action_sign_out">साइन आउट</string>
+    <string name="action_sync_now">अभी सिंक करें</string>
+
+    <string name="split_curve_title">पेस वक्र और एलिवेशन रिबन</string>
+    <string name="split_curve_hint">नेगेटिव स्पिलिट सेट करने के लिए Start, Mid या Finish हैंडल खींचें</string>
+    <string name="handle_start">आरंभ</string>
+    <string name="handle_mid">मध्य</string>
+    <string name="handle_finish">समाप्ति</string>
+    <string name="first_half">पहला आधा</string>
+    <string name="second_half">दूसरा आधा</string>
+    <string name="negative_split_delta">स्पिलिट अंतर</string>
+
+    <string name="vdot_calculator_title">जैक डेनियल VDOT कैलकुलेटर</string>
+    <string name="vdot_zones_title">प्रशिक्षण पेस ज़ोन</string>
+    <string name="vdot_progression_title">मल्टी-सीजन VDOT प्रगति (Pro)</string>
+    <string name="vdot_derating_title">गर्मी और ऊंचाई समायोजन मैट्रिक्स (Pro)</string>
+    <string name="vdot_save_benchmark">VDOT बेंचमार्क सहेजें</string>
+
+    <string name="fuel_carbs_hr">कार्ब्स (ग्राम/घंटा)</string>
+    <string name="fuel_fluid_hr">तरल (मिली/घंटा)</string>
+    <string name="fuel_sodium_hr">सोडियम (मिग्रा/घंटा)</string>
+    <string name="fuel_gel_interval">जेल अंतराल (मिनट)</string>
+
+    <string name="ai_title">AI कोर्स और जेल स्कैनर</string>
+    <string name="ai_subtitle">Gemini 2.5 Flash के साथ एलिवेशन PDF या जेल रैपर का विश्लेषण करें</string>
+    <string name="ai_pick_image">कोर्स / जेल फोटो चुनें</string>
+    <string name="ai_pick_pdf">एलिवेशन PDF चुनें</string>
+    <string name="ai_run_demo">पर्वत 50K डेमो विश्लेषण</string>
+    <string name="ai_apply_plan">सक्रिय रेस प्लान पर लागू करें</string>
+
+    <string name="pro_title">PaceBand Pro</string>
+    <string name="pro_subtitle">वाटरप्रूफ 1:1 कलाई बैंड, जेमिनी AI, मल्टी-सीजन VDOT और क्लाउड सिंक</string>
+    <string name="pro_monthly">मासिक — $3.99/माह</string>
+    <string name="pro_yearly">वार्षिक — $24.99/वर्ष (सर्वश्रेष्ठ मूल्य)</string>
+    <string name="pro_lifetime">आजीवन पहुंच — $49.99</string>
+    <string name="pro_preview_toggle">डिबग / QA Pro पूर्वावलोकन मोड</string>
+    <string name="pro_preview_subtitle">Google Play बिलिंग के बिना ऑफ़लाइन Pro सुविधाएँ जांचें</string>
+
+    <string name="settings_title">सेटिंग्स और क्लाउड सिंक</string>
+    <string name="settings_dynamic_color">Material You डायनेमिक रंग</string>
+    <string name="settings_theme_mode">दिखावट</string>
+    <string name="settings_backup_export">JSON बैकअप निर्यात करें</string>
+    <string name="settings_backup_import">JSON बैकअप आयात करें</string>
+    <string name="settings_privacy_policy">गोपनीयता नीति</string>
+</resources>
