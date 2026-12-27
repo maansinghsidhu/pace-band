@@ -1,11 +1,12 @@
 package com.northfield.paceband
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import org.junit.Rule
 import org.junit.Test
@@ -58,11 +59,10 @@ class PaceBandUiRobolectricTest {
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithTag("pro_preview_switch").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("pro_preview_switch").performClick()
-        composeRule.onNodeWithTag("sheet_close_button").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000L) {
-            composeRule.onAllNodesWithText("PRO").fetchSemanticsNodes().isNotEmpty()
-        }
+        composeRule.onNodeWithTag("pro_preview_switch").performScrollTo().performClick()
+        composeRule.onNodeWithTag("sheet_close_button").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("tier_badge_button").assertTextContains("PRO")
 
         composeRule.onNodeWithTag("pane_tab_ai").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) {
