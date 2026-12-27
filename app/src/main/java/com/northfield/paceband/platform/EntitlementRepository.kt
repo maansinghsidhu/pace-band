@@ -70,6 +70,9 @@ class PlayBillingEntitlementRepository(
     private val _state = MutableStateFlow(EntitlementState())
     override val state: StateFlow<EntitlementState> = _state.asStateFlow()
 
+    @Volatile
+    private var hasLocalPreviewOverride = false
+
     private val productDetailsMap = mutableMapOf<String, ProductDetails>()
 
     private val billingClient: BillingClient = BillingClient.newBuilder(context.applicationContext)
@@ -84,8 +87,9 @@ class PlayBillingEntitlementRepository(
 
     override fun start() {
         scope.launch {
-            prefs.preferencesFlow.collect { userPrefs ->
-                updateState { copy(isProPreviewEnabled = userPrefs.proPreviewEnabled) }
+            val initial = prefs.getSnapshot()
+            if (!hasLocalPreviewOverride) {
+                updateState { copy(isProPreviewEnabled = initial.proPreviewEnabled) }
             }
         }
         connectAndQuery()
@@ -301,6 +305,7 @@ class PlayBillingEntitlementRepository(
     }
 
     override fun setProPreviewEnabled(enabled: Boolean) {
+        hasLocalPreviewOverride = true
         updateState {
             copy(
                 isProPreviewEnabled = enabled,
