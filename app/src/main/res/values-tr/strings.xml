@@ -6,17 +6,14 @@
     <string name="shortcut_vdot_long">VDOT Tempo Hesaplayıcıyı Aç</string>
     <string name="shortcut_fuel_short">Beslenme Takvimi</string>
     <string name="shortcut_fuel_long">Yarış Jeli ve Sıvı Zaman çizelgesini Aç</string>
-
     <string name="pane_splits">Kilometre Geçişleri</string>
     <string name="pane_fuel">Beslenme</string>
     <string name="pane_vdot">VDOT Bölgeleri</string>
     <string name="pane_ai">Yapay Zeka Parkur</string>
-
     <string name="unit_km">KM</string>
     <string name="unit_mi">Mil</string>
     <string name="tier_free">ÜCRETSİZ</string>
     <string name="tier_pro">PRO</string>
-
     <string name="action_export">Dışa Aktar &amp; Yazdır</string>
     <string name="action_settings">Ayarlar &amp; Senkronizasyon</string>
     <string name="action_upgrade_pro">Pro\'ya Yükselt</string>
@@ -33,7 +30,6 @@
     <string name="action_sign_in_google">Google ile Giriş Yap</string>
     <string name="action_sign_out">Çıkış Yap</string>
     <string name="action_sync_now">Şimdi Eşitle</string>
-
     <string name="split_curve_title">Tempo Eğrisi &amp; Yükseklik Şeridi</string>
     <string name="split_curve_hint">Negatif split oluşturmak için Başlangıç, Orta veya Bitiş tutamaçlarını sürükleyin</string>
     <string name="handle_start">Başlangıç</string>
@@ -42,25 +38,21 @@
     <string name="first_half">1. Yarı</string>
     <string name="second_half">2. Yarı</string>
     <string name="negative_split_delta">Split Farkı</string>
-
     <string name="vdot_calculator_title">Jack Daniels VDOT Hesaplayıcı</string>
     <string name="vdot_zones_title">Antrenman Tempo Bölgeleri</string>
     <string name="vdot_progression_title">Çok Sezonlu VDOT Gelişimi (Pro)</string>
     <string name="vdot_derating_title">Sıcaklık &amp; Rakım Uyum Matrisi (Pro)</string>
     <string name="vdot_save_benchmark">VDOT Derecesi Kaydet</string>
-
     <string name="fuel_carbs_hr">Karbonhidrat (g/saat)</string>
     <string name="fuel_fluid_hr">Sıvı (ml/saat)</string>
     <string name="fuel_sodium_hr">Sodyum (mg/saat)</string>
     <string name="fuel_gel_interval">Jel Aralığı (dk)</string>
-
     <string name="ai_title">Yapay Zeka Parkur ve Jel Tarayıcı</string>
     <string name="ai_subtitle">Gemini 2.5 Flash ile yükseklik PDF\'lerini veya jel etiketlerini analiz edin</string>
     <string name="ai_pick_image">Parkur / Jel Fotoğrafı Seç</string>
     <string name="ai_pick_pdf">Yükseklik PDF\'i Seç</string>
     <string name="ai_run_demo">Dağ 50K Demosunu Analiz Et</string>
     <string name="ai_apply_plan">Aktif Yarış Planına Uygula</string>
-
     <string name="pro_title">PaceBand Pro</string>
     <string name="pro_subtitle">Su geçirmez 1:1 bileklik, Gemini AI, çok sezonlu VDOT ve bulut senkronizasyonu</string>
     <string name="pro_monthly">Aylık — 3,99 $/ay</string>
@@ -68,11 +60,74 @@
     <string name="pro_lifetime">Ömür Boyu Erişim — 49,99 $</string>
     <string name="pro_preview_toggle">Hata Ayıklama / QA Pro Önizleme Modu</string>
     <string name="pro_preview_subtitle">Google Play Faturalandırma olmadan Pro özellikleri çevrimdışı test edin</string>
-
     <string name="settings_title">Ayarlar ve Bulut</string>
     <string name="settings_dynamic_color">Material You Dinamik Renk</string>
     <string name="settings_theme_mode">Görünüm</string>
     <string name="settings_backup_export">JSON Yedeğini Dışa Aktar</string>
     <string name="settings_backup_import">JSON Yedeğini İçe Aktar</string>
     <string name="settings_privacy_policy">Gizlilik Politikası</string>
+    <string name="action_plan_short">Plan</string>
+    <string name="action_done">Bitti</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_create">Oluştur</string>
+    <string name="action_select">Seç</string>
+    <string name="action_delete_active_plan">Aktif Planı Sil</string>
+    <string name="dialog_delete_plan_title">Yarış Planı Silinsin mi?</string>
+    <string name="dialog_delete_plan_body">\"%1$s\" ve tüm geçiş/beslenme noktaları bu cihazdan kaldırılsın mı?</string>
+    <string name="msg_copied_csv">Formül güvenli CSV geçişleri panoya kopyalandı.</string>
+    <string name="share_strategy_chooser">PaceBand Stratejisini Paylaş</string>
+    <string name="splits_empty_hint">Kilometre/mil geçişlerini incelemek için bir yarış planı oluşturun veya seçin.</string>
+    <string name="splits_goal_finish_fmt">HEDEF FİNİŞ · %1$s</string>
+    <string name="splits_vdot_climb_fmt">VDOT %1$s · +%2$dm tırmanış</string>
+    <string name="splits_col_grade">EĞİM</string>
+    <string name="splits_col_pace_gap">PACE / GAP</string>
+    <string name="splits_col_elapsed">GEÇEN</string>
+    <string name="splits_gap_fmt">GAP %1$s</string>
+    <string name="splits_fuel_cue_fmt">JEL @ %1$dm · %2$s (%3$dg karbonhidrat, %4$dmg Na)</string>
+    <string name="split_curve_band_header">SPLIT EĞRİSİ ŞERİDİ</string>
+    <string name="split_half_comparison_fmt">1. Yarı %1$s -&gt; 2. Yarı %2$s</string>
+    <string name="split_avg_pace_fmt">ORT %1$s</string>
+    <string name="split_delta_fmt">Fark %1$s</string>
+    <string name="split_curve_cd">İnteraktif negatif split eğrisi ve yükseklik profili tuvali</string>
+    <string name="fuel_empty_hint">Karbonhidrat, sıvı ve jel zaman çizelgenizi oluşturmak için bir yarış planı seçin.</string>
+    <string name="fuel_targets_header">SAATLİK BESLENME HEDEFLERİ</string>
+    <string name="fuel_totals_fmt">%1$dg Karb · %2$dmL · %3$dmg Na</string>
+    <string name="fuel_cues_caffeine_fmt">%1$d alım uyarısı · %2$dmg toplam kafein</string>
+    <string name="fuel_cho_fmt">%1$dg CHO</string>
+    <string name="fuel_water_sodium_fmt">%1$dmL · %2$dmg</string>
+    <string name="vdot_total_min">Toplam Dakika</string>
+    <string name="vdot_sec">Saniye</string>
+    <string name="vdot_calculate_zones">Bölgeleri Hesapla</string>
+    <string name="vdot_apply_goal">Yarış Hedefine Uygula</string>
+    <string name="vdot_jack_daniels_label">JACK DANIELS VDOT</string>
+    <string name="vdot_progression_header">SEZONLUK VDOT İLERLEMESİ</string>
+    <string name="vdot_progression_locked">Tüm yarışlardaki çok sezonlu VDOT ilerlemenizi takip etmek için Pro\'nun kilidini açın.</string>
+    <string name="vdot_progression_empty">İlerleme eğrinizi çizmek için en az 2 yarış derecesi kaydedin.</string>
+    <string name="vdot_benchmark_row_fmt">%1$s: VDOT %2$s (%3$s)</string>
+    <string name="vdot_derating_header">SICAKLIK VE İRTİFA DÜZELTMESİ</string>
+    <string name="vdot_derating_locked">Pro, yarış günü sıcaklığı (&gt;15°C) ve irtifası (&gt;1000m) için pace ve sıvı hedeflerini ayarlar.</string>
+    <string name="vdot_derated_result_fmt">Ayarlanmış Pace: %1$s (+%2$s%%, +%3$dmL/saat)</string>
+    <string name="vdot_time_trial_fmt">%1$s Zaman Denemesi</string>
+    <string name="ai_default_notes">Geç tırmanışlı ve 30g izotonik jelli dağ 50K parkuru</string>
+    <string name="ai_notes_label">Parkur / Jel Notları</string>
+    <string name="ai_km_marker_fmt">KM %1$s · %2$s</string>
+    <string name="ai_targets_summary_fmt">%1$s · %2$dg/saat · %3$dmL/saat · %4$dmg/saat</string>
+    <string name="export_sheet_subtitle">Ücretsiz sürüm CSV dışa aktarımı içerir. Pro, 1:1 su geçirmez bileklik PDF\'lerini açar.</string>
+    <string name="export_copy_csv_full">Yarış Splitleri CSV\'sini Kopyala (Formül Güvenli)</string>
+    <string name="export_share_strategy_full">Pace ve Beslenme Stratejisini Paylaş</string>
+    <string name="export_unlock_wrist_band">1:1 Bileklik PDF için Pro\'nun Kilidini Aç</string>
+    <string name="settings_cloud_sync_header">Çoklu Cihaz Bulut Senkronizasyonu (Pro)</string>
+    <string name="settings_signed_in_fmt">Oturum açıldı: %1$s</string>
+    <string name="settings_not_signed_in" formatted="false">Oturum açılmadı (%100 çevrimdışı)</string>
+    <string name="settings_backup_header">Yerel JSON Yedekleme</string>
+    <string name="msg_backup_exported">JSON yedeği dışa aktarıldı.</string>
+    <string name="msg_backup_export_failed_fmt">Yedek dışa aktarılamadı: %1$s</string>
+    <string name="msg_backup_import_rejected">İçe aktarım reddedildi: dosya 1 MB\'ı aşıyor veya okunamıyor.</string>
+    <string name="dialog_new_plan_default_name">Sonbahar Maratonu 42.2K</string>
+    <string name="dialog_race_name_label">Yarış Adı</string>
+    <string name="dialog_strategy_name_fmt">%1$s Stratejisi</string>
+    <string name="widget_goal_vdot_fmt">Hedef %1$s · VDOT %2$s</string>
+    <string name="widget_zone_easy">KOLAY</string>
+    <string name="widget_zone_thresh">EŞİK</string>
+    <string name="widget_zone_intvl">İNTVL</string>
 </resources>

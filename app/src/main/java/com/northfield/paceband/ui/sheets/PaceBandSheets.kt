@@ -52,8 +52,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.northfield.paceband.BuildConfig
+import com.northfield.paceband.R
 import com.northfield.paceband.data.local.ThemeMode
 import com.northfield.paceband.domain.ExportSanitizer
 import com.northfield.paceband.domain.RacePreset
@@ -123,37 +125,37 @@ fun ExportPrintSheet(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Export & Printable Wrist Band", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.action_export), style = MaterialTheme.typography.headlineSmall)
             TextButton(
                 onClick = onDismiss,
                 modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("export_close_button"),
-            ) { Text("Done") }
+            ) { Text(stringResource(R.string.action_done)) }
         }
         Text(
-            text = "Free tier includes sanitized CSV & clipboard sharing. " +
-                "Pro unlocks 1:1 waterproof wrist pace-band PDFs.",
+            text = stringResource(R.string.export_sheet_subtitle),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FilledTonalButton(
             onClick = onCopyCsv,
             modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_copy_csv_button"),
-        ) { Text("Copy Race Splits CSV (Formula-Safe)") }
+        ) { Text(stringResource(R.string.export_copy_csv_full)) }
         FilledTonalButton(
             onClick = onShareSummary,
             modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_share_summary_button"),
-        ) { Text("Share Pace & Fuel Strategy") }
+        ) { Text(stringResource(R.string.export_share_strategy_full)) }
         HorizontalDivider()
         Button(
             onClick = { if (isPro) onPrintWristBand() else onOpenPaywall() },
             modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_print_wrist_band_button"),
         ) {
-            Text(if (isPro) "Print 1:1 Wrist Pace-Band PDF" else "Unlock Pro for 1:1 Wrist Pace-Band PDF")
+            val labelRes = if (isPro) R.string.action_print_wrist_band else R.string.export_unlock_wrist_band
+            Text(stringResource(labelRes))
         }
         OutlinedButton(
             onClick = { if (isPro) onPrintCoachBriefing() else onOpenPaywall() },
             modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("export_print_coach_button"),
-        ) { Text("Print Coach Briefing PDF (Pro)") }
+        ) { Text(stringResource(R.string.action_print_coach_sheet)) }
         Spacer(modifier = Modifier.height(8.dp))
     }
 }
@@ -173,15 +175,14 @@ fun PaywallSheet(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("PaceBand Pro", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.pro_title), style = MaterialTheme.typography.headlineSmall)
             TextButton(
                 onClick = onDismiss,
                 modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("sheet_close_button"),
-            ) { Text("Done") }
+            ) { Text(stringResource(R.string.action_done)) }
         }
         Text(
-            text = "Waterproof 1:1 wrist pace-band PDFs, Gemini 2.5 Flash course & gel scanner, " +
-                "multi-season VDOT, heat/altitude derating, unlimited plans, and Firestore sync.",
+            text = stringResource(R.string.pro_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -196,7 +197,7 @@ fun PaywallSheet(
         OutlinedButton(
             onClick = onRestore,
             modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("restore_purchases_button"),
-        ) { Text("Restore Google Play Purchases") }
+        ) { Text(stringResource(R.string.action_restore_purchases)) }
         if (BuildConfig.DEBUG) {
             HorizontalDivider()
             ProPreviewSwitchRow(
@@ -239,7 +240,7 @@ private fun SkuCardRow(
             enabled = enabled,
             modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("buy_${sku.productId}"),
         ) {
-            Text("Select")
+            Text(stringResource(R.string.action_select))
         }
     }
 }
@@ -256,9 +257,9 @@ private fun ProPreviewSwitchRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("Debug / QA Pro Preview Mode", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.pro_preview_toggle), style = MaterialTheme.typography.titleSmall)
             Text(
-                text = "Preview Pro features offline without Play Store billing",
+                text = stringResource(R.string.pro_preview_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -297,11 +298,11 @@ fun SettingsSyncSheet(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Settings & Cloud Sync", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall)
             TextButton(
                 onClick = onDismiss,
                 modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("settings_close_button"),
-            ) { Text("Done") }
+            ) { Text(stringResource(R.string.action_done)) }
         }
         SettingsAppearanceSection(themeMode, dynamicColor, onSelectTheme, onToggleDynamicColor)
         if (BuildConfig.DEBUG) {
@@ -322,7 +323,7 @@ fun SettingsSyncSheet(
             },
             modifier = Modifier.sizeIn(minHeight = 48.dp),
         ) {
-            Text("Privacy Policy (Northfield Software LTD)")
+            Text(stringResource(R.string.settings_privacy_policy))
         }
         Spacer(modifier = Modifier.height(8.dp))
     }
@@ -336,7 +337,11 @@ private fun SettingsAppearanceSection(
     onSelectTheme: (ThemeMode) -> Unit,
     onToggleDynamicColor: (Boolean) -> Unit,
 ) {
-    Text("Appearance", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+    Text(
+        text = stringResource(R.string.settings_theme_mode),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.secondary,
+    )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ThemeMode.entries.forEach { mode ->
             FilterChip(
@@ -352,7 +357,7 @@ private fun SettingsAppearanceSection(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Material You Dynamic Color", style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.settings_dynamic_color), style = MaterialTheme.typography.bodyLarge)
         Switch(checked = dynamicColor, onCheckedChange = onToggleDynamicColor)
     }
 }
@@ -368,12 +373,13 @@ private fun SettingsCloudSection(
     onSignOut: () -> Unit,
 ) {
     Text(
-        text = "Multi-Device Cloud Sync (Pro)",
+        text = stringResource(R.string.settings_cloud_sync_header),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.secondary,
     )
     Text(
-        text = cloudSync.signedInEmail?.let { "Signed in: $it" } ?: "Not signed in (100% offline-first)",
+        text = cloudSync.signedInEmail?.let { stringResource(R.string.settings_signed_in_fmt, it) }
+            ?: stringResource(R.string.settings_not_signed_in),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -384,7 +390,7 @@ private fun SettingsCloudSection(
                 enabled = activity != null && !cloudSync.isBusy,
                 modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("settings_google_signin_button"),
             ) {
-                Text("Sign in with Google")
+                Text(stringResource(R.string.action_sign_in_google))
             }
         } else {
             Button(
@@ -392,10 +398,10 @@ private fun SettingsCloudSection(
                 enabled = !cloudSync.isBusy && isPro,
                 modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("settings_sync_now_button"),
             ) {
-                Text("Sync Cloud Now")
+                Text(stringResource(R.string.action_sync_now))
             }
             OutlinedButton(onClick = onSignOut, modifier = Modifier.sizeIn(minHeight = 48.dp)) {
-                Text("Sign Out")
+                Text(stringResource(R.string.action_sign_out))
             }
         }
     }
@@ -421,9 +427,11 @@ private fun SettingsBackupSection(
                         out.write(payload.toByteArray(Charsets.UTF_8))
                     } ?: error("Unable to open output destination.")
                 }.onSuccess {
-                    onReportMessage("Exported JSON backup.")
+                    onReportMessage(context.getString(R.string.msg_backup_exported))
                 }.onFailure { err ->
-                    onReportMessage("Backup export failed: ${err.message ?: "I/O error"}")
+                    onReportMessage(
+                        context.getString(R.string.msg_backup_export_failed_fmt, err.message ?: "I/O error"),
+                    )
                 }
             }
         }
@@ -438,26 +446,30 @@ private fun SettingsBackupSection(
                 }
             }.getOrNull()
             if (raw == null) {
-                onReportMessage("Import rejected: file exceeds 1 MB limit or could not be read.")
+                onReportMessage(context.getString(R.string.msg_backup_import_rejected))
             } else if (raw.isNotBlank()) {
                 onImportJson(raw)
             }
         }
     }
 
-    Text("Local JSON Backup", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+    Text(
+        text = stringResource(R.string.settings_backup_header),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.secondary,
+    )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
             onClick = { exportLauncher.launch("paceband-backup.json") },
             modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("settings_export_json_button"),
         ) {
-            Text("Export JSON")
+            Text(stringResource(R.string.settings_backup_export))
         }
         OutlinedButton(
             onClick = { importLauncher.launch(arrayOf("application/json")) },
             modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("settings_import_json_button"),
         ) {
-            Text("Import JSON")
+            Text(stringResource(R.string.settings_backup_import))
         }
     }
 }
@@ -482,19 +494,21 @@ fun NewPlanDialog(
     onCreate: (name: String, preset: RacePreset) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var name by rememberSaveable { mutableStateOf("Autumn Marathon 42.2K") }
+    val defaultName = stringResource(R.string.dialog_new_plan_default_name)
+    var name by rememberSaveable { mutableStateOf(defaultName) }
     var selectedPresetName by rememberSaveable { mutableStateOf(RacePreset.MARATHON.name) }
     val selectedPreset = RacePreset.entries.find { it.name == selectedPresetName } ?: RacePreset.MARATHON
+    val context = LocalContext.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New Race Plan") },
+        title = { Text(stringResource(R.string.action_new_plan)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(60) },
-                    label = { Text("Race Name") },
+                    label = { Text(stringResource(R.string.dialog_race_name_label)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("new_plan_name_input"),
                 )
@@ -507,7 +521,7 @@ fun NewPlanDialog(
                             selected = selectedPreset == preset,
                             onClick = {
                                 selectedPresetName = preset.name
-                                name = "${preset.label} Strategy"
+                                name = context.getString(R.string.dialog_strategy_name_fmt, preset.label)
                             },
                             label = { Text(preset.label) },
                         )
@@ -520,11 +534,11 @@ fun NewPlanDialog(
                 onClick = { onCreate(name, selectedPreset) },
                 modifier = Modifier.testTag("confirm_new_plan_button"),
             ) {
-                Text("Create")
+                Text(stringResource(R.string.action_create))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

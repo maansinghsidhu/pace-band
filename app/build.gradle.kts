@@ -129,10 +129,23 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
 }
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+// Prevent concurrent Room KSP schema writes between Debug and Release tasks
+tasks.configureEach {
+    if (name == "kspReleaseKotlin") {
+        mustRunAfter("kspDebugKotlin")
+    }
 }
 
 dependencies {

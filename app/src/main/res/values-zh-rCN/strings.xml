@@ -6,17 +6,14 @@
     <string name="shortcut_vdot_long">打开 VDOT 配速计算器</string>
     <string name="shortcut_fuel_short">补给时间轴</string>
     <string name="shortcut_fuel_long">打开能量胶与水分补给计划</string>
-
     <string name="pane_splits">分段配速</string>
     <string name="pane_fuel">补给计划</string>
     <string name="pane_vdot">VDOT 区间</string>
     <string name="pane_ai">AI 赛道分析</string>
-
     <string name="unit_km">公里</string>
     <string name="unit_mi">英里</string>
     <string name="tier_free">免费版</string>
     <string name="tier_pro">PRO 专业版</string>
-
     <string name="action_export">导出与打印</string>
     <string name="action_settings">设置与同步</string>
     <string name="action_upgrade_pro">解锁 Pro 专业版</string>
@@ -33,7 +30,6 @@
     <string name="action_sign_in_google">使用 Google 账号登录</string>
     <string name="action_sign_out">退出登录</string>
     <string name="action_sync_now">立即同步云端</string>
-
     <string name="split_curve_title">配速曲线与海拔丝带</string>
     <string name="split_curve_hint">拖动起点、中点或终点手柄来塑形负配速 (Negative Split)</string>
     <string name="handle_start">起点</string>
@@ -42,25 +38,21 @@
     <string name="first_half">前半程</string>
     <string name="second_half">后半程</string>
     <string name="negative_split_delta">配速差</string>
-
     <string name="vdot_calculator_title">杰克·丹尼尔斯 VDOT 计算器</string>
     <string name="vdot_zones_title">训练配速区间</string>
     <string name="vdot_progression_title">多赛季 VDOT 进阶追踪 (Pro)</string>
     <string name="vdot_derating_title">酷暑与高海拔配速折算矩阵 (Pro)</string>
     <string name="vdot_save_benchmark">记录 VDOT 测试成绩</string>
-
     <string name="fuel_carbs_hr">碳水 (g/小时)</string>
     <string name="fuel_fluid_hr">水分 (ml/小时)</string>
     <string name="fuel_sodium_hr">钠盐 (mg/小时)</string>
     <string name="fuel_gel_interval">能量胶间隔 (分钟)</string>
-
     <string name="ai_title">AI 赛道与能量胶扫描仪</string>
     <string name="ai_subtitle">使用 Gemini 2.5 Flash 解析赛道海拔 PDF 或能量胶包装成分</string>
     <string name="ai_pick_image">选择赛道 / 能量胶照片</string>
     <string name="ai_pick_pdf">选择海拔 PDF 文件</string>
     <string name="ai_run_demo">分析山地 50K 演示</string>
     <string name="ai_apply_plan">应用至当前比赛计划</string>
-
     <string name="pro_title">PaceBand Pro 专业版</string>
     <string name="pro_subtitle">防水 1:1 腕带 PDF、Gemini AI 赛道解析、多赛季 VDOT 与加密云同步</string>
     <string name="pro_monthly">月度订阅 — $3.99/月</string>
@@ -68,11 +60,74 @@
     <string name="pro_lifetime">永久买断 — $49.99</string>
     <string name="pro_preview_toggle">调试 / QA Pro 预览模式</string>
     <string name="pro_preview_subtitle">在无 Google Play 结算时离线预览所有 Pro 功能</string>
-
     <string name="settings_title">设置与云端同步</string>
     <string name="settings_dynamic_color">Material You 动态取色</string>
     <string name="settings_theme_mode">外观主题</string>
     <string name="settings_backup_export">导出 JSON 备份</string>
     <string name="settings_backup_import">导入 JSON 备份</string>
     <string name="settings_privacy_policy">隐私政策</string>
+    <string name="action_plan_short">计划</string>
+    <string name="action_done">完成</string>
+    <string name="action_delete">删除</string>
+    <string name="action_create">创建</string>
+    <string name="action_select">选择</string>
+    <string name="action_delete_active_plan">删除当前计划</string>
+    <string name="dialog_delete_plan_title">删除比赛计划？</string>
+    <string name="dialog_delete_plan_body">从本设备中移除“%1$s”及其分段与补给检查点？</string>
+    <string name="msg_copied_csv">已将公式安全的 CSV 分段复制到剪贴板。</string>
+    <string name="share_strategy_chooser">分享 PaceBand 策略</string>
+    <string name="splits_empty_hint">创建或选择一个比赛计划以查看每公里/英里分段。</string>
+    <string name="splits_goal_finish_fmt">目标完赛 · %1$s</string>
+    <string name="splits_vdot_climb_fmt">VDOT %1$s · +%2$d米 爬升</string>
+    <string name="splits_col_grade">坡度</string>
+    <string name="splits_col_pace_gap">配速 / GAP</string>
+    <string name="splits_col_elapsed">已用时间</string>
+    <string name="splits_gap_fmt">GAP %1$s</string>
+    <string name="splits_fuel_cue_fmt">补给 @ %1$dm · %2$s (%3$dg 碳水, %4$dmg 钠)</string>
+    <string name="split_curve_band_header">配速曲线带</string>
+    <string name="split_half_comparison_fmt">前半程 %1$s -&gt; 后半程 %2$s</string>
+    <string name="split_avg_pace_fmt">平均 %1$s</string>
+    <string name="split_delta_fmt">差值 %1$s</string>
+    <string name="split_curve_cd">负降速曲线与海拔剖面交互画布</string>
+    <string name="fuel_empty_hint">选择一个比赛计划以制定碳水、水分和钠盐的补给时间表。</string>
+    <string name="fuel_targets_header">每小时补给目标</string>
+    <string name="fuel_totals_fmt">%1$dg 碳水 · %2$dmL 水 · %3$dmg 钠</string>
+    <string name="fuel_cues_caffeine_fmt">%1$d 次补给提醒 · 共 %2$dmg 咖啡因</string>
+    <string name="fuel_cho_fmt">%1$dg 碳水</string>
+    <string name="fuel_water_sodium_fmt">%1$dmL · %2$dmg</string>
+    <string name="vdot_total_min">总分钟数</string>
+    <string name="vdot_sec">秒</string>
+    <string name="vdot_calculate_zones">计算训练区间</string>
+    <string name="vdot_apply_goal">应用至比赛目标</string>
+    <string name="vdot_jack_daniels_label">丹尼尔斯 VDOT</string>
+    <string name="vdot_progression_header">赛季 VDOT 进展</string>
+    <string name="vdot_progression_locked">升级 Pro 以追踪多赛季 VDOT 进展曲线。</string>
+    <string name="vdot_progression_empty">记录至少 2 个比赛成绩以绘制进展曲线。</string>
+    <string name="vdot_benchmark_row_fmt">%1$s: VDOT %2$s (%3$s)</string>
+    <string name="vdot_derating_header">炎热与海拔修正</string>
+    <string name="vdot_derating_locked">Pro 根据比赛日气温（&gt;15°C）和海拔（&gt;1000m）自动修正配速与补给。</string>
+    <string name="vdot_derated_result_fmt">修正配速: %1$s (+%2$s%%, +%3$dmL/h)</string>
+    <string name="vdot_time_trial_fmt">%1$s 计时赛</string>
+    <string name="ai_default_notes">50公里越野赛，后半程爬升较多，使用30g等渗能量胶</string>
+    <string name="ai_notes_label">路线 / 补给备注</string>
+    <string name="ai_km_marker_fmt">KM %1$s · %2$s</string>
+    <string name="ai_targets_summary_fmt">%1$s · %2$dg/h · %3$dmL/h · %4$dmg/h</string>
+    <string name="export_sheet_subtitle">免费版包含 CSV 导出与分享。Pro 解锁 1:1 防水腕带 PDF。</string>
+    <string name="export_copy_csv_full">复制分段 CSV (公式安全)</string>
+    <string name="export_share_strategy_full">分享配速与补给策略</string>
+    <string name="export_unlock_wrist_band">解锁 Pro 版 1:1 防水腕带 PDF</string>
+    <string name="settings_cloud_sync_header">多设备云端同步 (Pro)</string>
+    <string name="settings_signed_in_fmt">已登录: %1$s</string>
+    <string name="settings_not_signed_in" formatted="false">未登录 (100% 离线优先)</string>
+    <string name="settings_backup_header">本地 JSON 备份</string>
+    <string name="msg_backup_exported">已导出 JSON 备份。</string>
+    <string name="msg_backup_export_failed_fmt">备份导出失败: %1$s</string>
+    <string name="msg_backup_import_rejected">导入拒绝：文件超过 1 MB 或无法读取。</string>
+    <string name="dialog_new_plan_default_name">秋季全马 42.2K</string>
+    <string name="dialog_race_name_label">比赛名称</string>
+    <string name="dialog_strategy_name_fmt">%1$s 策略</string>
+    <string name="widget_goal_vdot_fmt">目标 %1$s · VDOT %2$s</string>
+    <string name="widget_zone_easy">轻松</string>
+    <string name="widget_zone_thresh">乳酸阈值</string>
+    <string name="widget_zone_intvl">间歇</string>
 </resources>

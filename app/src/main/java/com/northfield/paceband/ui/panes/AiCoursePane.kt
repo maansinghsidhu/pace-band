@@ -33,7 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.paceband.R
 import com.northfield.paceband.domain.UnitFormatters
 import com.northfield.paceband.platform.AiAidStationMarker
 import com.northfield.paceband.platform.AiCourseFuelAnalysis
@@ -51,7 +53,8 @@ fun AiCoursePane(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var runnerNotes by rememberSaveable { mutableStateOf("Mountain 50K course with late climb and 30g isotonic gels") }
+    val defaultNotes = stringResource(R.string.ai_default_notes)
+    var runnerNotes by rememberSaveable { mutableStateOf(defaultNotes) }
 
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -140,7 +143,7 @@ private fun AiCourseScannerCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "GEMINI 2.5 FLASH COURSE PARSER",
+                text = stringResource(R.string.ai_title),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
@@ -149,35 +152,35 @@ private fun AiCourseScannerCard(
                     onClick = onOpenPaywall,
                     modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
-                    Text("PRO")
+                    Text(stringResource(R.string.tier_pro))
                 }
             }
         }
         Text(
-            text = "Import an elevation profile photo/PDF or gel label (zero-permission picker) for splits and fuel.",
+            text = stringResource(R.string.ai_subtitle),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         OutlinedTextField(
             value = runnerNotes,
             onValueChange = onNotesChange,
-            label = { Text("Course / Gel Notes") },
+            label = { Text(stringResource(R.string.ai_notes_label)) },
             modifier = Modifier.fillMaxWidth().testTag("ai_notes_input"),
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FilledTonalButton(
                 onClick = onPickPhoto,
                 modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("ai_pick_image_button"),
-            ) { Text("Pick Photo") }
+            ) { Text(stringResource(R.string.ai_pick_image)) }
             FilledTonalButton(
                 onClick = onPickPdf,
                 modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("ai_pick_pdf_button"),
-            ) { Text("Pick PDF") }
+            ) { Text(stringResource(R.string.ai_pick_pdf)) }
             Button(
                 onClick = onAnalyzeSample,
                 enabled = !isBusy,
                 modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("ai_analyze_sample_button"),
-            ) { Text("Analyze Sample 50K") }
+            ) { Text(stringResource(R.string.ai_run_demo)) }
         }
         if (isBusy) {
             CircularProgressIndicator(modifier = Modifier.padding(top = 4.dp))
@@ -206,8 +209,13 @@ private fun AiResultSummaryCard(
             color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
-            text = "$distStr · ${analysis.carbGramsPerHour}g/hr · " +
-                "${analysis.fluidMlPerHour}mL/hr · ${analysis.sodiumMgPerHour}mg/hr",
+            text = stringResource(
+                R.string.ai_targets_summary_fmt,
+                distStr,
+                analysis.carbGramsPerHour,
+                analysis.fluidMlPerHour,
+                analysis.sodiumMgPerHour,
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.secondary,
         )
@@ -220,7 +228,7 @@ private fun AiResultSummaryCard(
             onClick = onApplyAnalysis,
             modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("ai_apply_plan_button"),
         ) {
-            Text("Apply to Active Race Plan")
+            Text(stringResource(R.string.ai_apply_plan))
         }
     }
 }
@@ -238,7 +246,11 @@ private fun AiAidStationRow(marker: AiAidStationMarker) {
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "KM ${UnitFormatters.formatDecimal(marker.kmMarker, 1)} · ${marker.name}",
+                text = stringResource(
+                    R.string.ai_km_marker_fmt,
+                    UnitFormatters.formatDecimal(marker.kmMarker, 1),
+                    marker.name,
+                ),
                 style = MaterialTheme.typography.titleSmall,
             )
             Text(

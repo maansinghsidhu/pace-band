@@ -25,8 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.paceband.R
 import com.northfield.paceband.data.local.RacePlanEntity
 import com.northfield.paceband.domain.ComputedFuelEvent
 import com.northfield.paceband.domain.ComputedSplitCheckpoint
@@ -54,7 +56,7 @@ fun SplitsPane(
     if (plan == null || splitSummary == null) {
         Column(modifier = modifier.fillMaxWidth().padding(16.dp)) {
             Text(
-                text = "Create or select a race plan to inspect kilometer/mile split checkpoints.",
+                text = stringResource(R.string.splits_empty_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -63,7 +65,7 @@ fun SplitsPane(
     }
 
     val fuelEvents = fuelSummary?.events.orEmpty()
-    val unitLabel = if (useMetric) "KM" else "MI"
+    val unitLabel = stringResource(if (useMetric) R.string.unit_km else R.string.unit_mi)
 
     LazyColumn(
         modifier = modifier.fillMaxWidth().testTag("splits_ledger_list"),
@@ -119,7 +121,10 @@ private fun TargetAndPresetsCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "GOAL FINISH · ${UnitFormatters.formatDistance(plan.distanceMeters, useMetric)}",
+                    text = stringResource(
+                        R.string.splits_goal_finish_fmt,
+                        UnitFormatters.formatDistance(plan.distanceMeters, useMetric),
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -130,27 +135,16 @@ private fun TargetAndPresetsCard(
                     modifier = Modifier.testTag("goal_finish_time_text"),
                 )
                 Text(
-                    text = "VDOT ${UnitFormatters.formatDecimal(plan.vdot, 1)} · +${totalGainMeters.toInt()}m climb",
+                    text = stringResource(
+                        R.string.splits_vdot_climb_fmt,
+                        UnitFormatters.formatDecimal(plan.vdot, 1),
+                        totalGainMeters.toInt(),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FilledTonalButton(
-                    onClick = { onAdjustTargetTime(-60L) },
-                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("goal_minus_1m"),
-                    contentPadding = PaddingValues(horizontal = 10.dp),
-                ) {
-                    Text("-1m", style = MaterialTheme.typography.labelLarge)
-                }
-                FilledTonalButton(
-                    onClick = { onAdjustTargetTime(60L) },
-                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("goal_plus_1m"),
-                    contentPadding = PaddingValues(horizontal = 10.dp),
-                ) {
-                    Text("+1m", style = MaterialTheme.typography.labelLarge)
-                }
-            }
+            GoalAdjustButtons(onAdjustTargetTime = onAdjustTargetTime)
         }
         PresetAndStrategyChips(
             distanceMeters = plan.distanceMeters,
@@ -164,8 +158,28 @@ private fun TargetAndPresetsCard(
                 onClick = onDeletePlan,
                 modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("delete_plan_button"),
             ) {
-                Text("Delete Active Plan")
+                Text(stringResource(R.string.action_delete_active_plan))
             }
+        }
+    }
+}
+
+@Composable
+private fun GoalAdjustButtons(onAdjustTargetTime: (Long) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FilledTonalButton(
+            onClick = { onAdjustTargetTime(-60L) },
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("goal_minus_1m"),
+            contentPadding = PaddingValues(horizontal = 10.dp),
+        ) {
+            Text("-1m", style = MaterialTheme.typography.labelLarge)
+        }
+        FilledTonalButton(
+            onClick = { onAdjustTargetTime(60L) },
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("goal_plus_1m"),
+            contentPadding = PaddingValues(horizontal = 10.dp),
+        ) {
+            Text("+1m", style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -231,21 +245,21 @@ private fun SplitLedgerHeaderRow(unitLabel: String) {
             modifier = Modifier.weight(0.8f),
         )
         Text(
-            text = "GRD",
+            text = stringResource(R.string.splits_col_grade),
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(0.9f),
         )
         Text(
-            text = "PACE / GAP",
+            text = stringResource(R.string.splits_col_pace_gap),
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1.6f),
         )
         Text(
-            text = "ELAPSED",
+            text = stringResource(R.string.splits_col_elapsed),
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -305,7 +319,10 @@ private fun SplitLedgerRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "GAP ${UnitFormatters.formatPaceShort(checkpoint.gapPaceSecPerKm, useMetric)}",
+                    text = stringResource(
+                        R.string.splits_gap_fmt,
+                        UnitFormatters.formatPaceShort(checkpoint.gapPaceSecPerKm, useMetric),
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.secondary,
                     maxLines = 1,
@@ -336,8 +353,13 @@ private fun SplitFuelCueRow(fuelBadge: ComputedFuelEvent) {
     Spacer(modifier = Modifier.height(6.dp))
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Spacer(modifier = Modifier.height(4.dp))
-    val cueText = "FUEL @ ${fuelBadge.triggerMinute}m · ${fuelBadge.label} " +
-        "(${fuelBadge.carbsGrams}g carbs, ${fuelBadge.sodiumMg}mg Na)"
+    val cueText = stringResource(
+        R.string.splits_fuel_cue_fmt,
+        fuelBadge.triggerMinute,
+        fuelBadge.label,
+        fuelBadge.carbsGrams,
+        fuelBadge.sodiumMg,
+    )
     Text(
         text = cueText,
         style = MaterialTheme.typography.labelSmall,
