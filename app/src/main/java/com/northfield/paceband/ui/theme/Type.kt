@@ -69,18 +69,21 @@ val PaceBandTypography = Typography(
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
         lineHeight = 22.sp,
+        fontFeatureSettings = "tnum",
     ),
     bodyMedium = TextStyle(
         fontFamily = InterFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 19.sp,
+        fontFeatureSettings = "tnum",
     ),
     bodySmall = TextStyle(
         fontFamily = InterFamily,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
+        fontFeatureSettings = "tnum",
     ),
     labelLarge = TextStyle(
         fontFamily = SpaceGroteskFamily,

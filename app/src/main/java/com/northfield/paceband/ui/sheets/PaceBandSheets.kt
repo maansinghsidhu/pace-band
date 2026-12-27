@@ -42,8 +42,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,12 +52,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.northfield.paceband.BuildConfig
 import com.northfield.paceband.data.local.ThemeMode
 import com.northfield.paceband.domain.ExportSanitizer
 import com.northfield.paceband.domain.RacePreset
 import com.northfield.paceband.platform.BillingSku
 import com.northfield.paceband.platform.CloudSyncState
 import com.northfield.paceband.platform.EntitlementState
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import kotlinx.coroutines.launch
 
 @Composable
@@ -193,12 +196,14 @@ fun PaywallSheet(
             onClick = onRestore,
             modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("restore_purchases_button"),
         ) { Text("Restore Google Play Purchases") }
-        HorizontalDivider()
-        ProPreviewSwitchRow(
-            checked = entitlement.isProPreviewEnabled,
-            onCheckedChange = onToggleProPreview,
-            testTag = "pro_preview_switch",
-        )
+        if (BuildConfig.DEBUG) {
+            HorizontalDivider()
+            ProPreviewSwitchRow(
+                checked = entitlement.isProPreviewEnabled,
+                onCheckedChange = onToggleProPreview,
+                testTag = "pro_preview_switch",
+            )
+        }
         Spacer(modifier = Modifier.height(8.dp))
     }
 }
@@ -281,6 +286,7 @@ fun SettingsSyncSheet(
     onImportJson: (String) -> Unit,
     onToggleProPreview: (Boolean) -> Unit,
     isProPreviewEnabled: Boolean,
+    onReportMessage: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -297,15 +303,17 @@ fun SettingsSyncSheet(
             ) { Text("Done") }
         }
         SettingsAppearanceSection(themeMode, dynamicColor, onSelectTheme, onToggleDynamicColor)
-        ProPreviewSwitchRow(
-            checked = isProPreviewEnabled,
-            onCheckedChange = onToggleProPreview,
-            testTag = "settings_pro_preview_switch",
-        )
+        if (BuildConfig.DEBUG) {
+            ProPreviewSwitchRow(
+                checked = isProPreviewEnabled,
+                onCheckedChange = onToggleProPreview,
+                testTag = "settings_pro_preview_switch",
+            )
+        }
         HorizontalDivider()
         SettingsCloudSection(isPro, cloudSync, activity, onSignInGoogle, onSyncNow, onSignOut)
         HorizontalDivider()
-        SettingsBackupSection(onExportJson, onImportJson)
+        SettingsBackupSection(onExportJson, onImportJson, onReportMessage)
         TextButton(
             onClick = {
                 val url = "https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#pace-band"
@@ -397,6 +405,7 @@ private fun SettingsCloudSection(
 private fun SettingsBackupSection(
     onExportJson: suspend () -> String,
     onImportJson: (String) -> Unit,
+    onReportMessage: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -405,9 +414,15 @@ private fun SettingsBackupSection(
     ) { uri ->
         if (uri != null) {
             scope.launch {
-                val payload = onExportJson()
-                context.contentResolver.openOutputStream(uri)?.use { out ->
-                    out.write(payload.toByteArray(Charsets.UTF_8))
+                runCatching {
+                    val payload = onExportJson()
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        out.write(payload.toByteArray(Charsets.UTF_8))
+                    } ?: error("Unable to open output destination.")
+                }.onSuccess {
+                    onReportMessage("Exported JSON backup.")
+                }.onFailure { err ->
+                    onReportMessage("Backup export failed: ${err.message ?: "I/O error"}")
                 }
             }
         }
@@ -418,11 +433,14 @@ private fun SettingsBackupSection(
         if (uri != null) {
             val raw = runCatching {
                 context.contentResolver.openInputStream(uri)?.use { stream ->
-                    val bytes = stream.readBytes()
-                    if (bytes.size > ExportSanitizer.MAX_IMPORT_BYTES) "" else bytes.toString(Charsets.UTF_8)
+                    readUtf8Bounded(stream, ExportSanitizer.MAX_IMPORT_BYTES)
                 }
-            }.getOrNull().orEmpty()
-            if (raw.isNotBlank()) onImportJson(raw)
+            }.getOrNull()
+            if (raw == null) {
+                onReportMessage("Import rejected: file exceeds 1 MB limit or could not be read.")
+            } else if (raw.isNotBlank()) {
+                onImportJson(raw)
+            }
         }
     }
 
@@ -443,14 +461,29 @@ private fun SettingsBackupSection(
     }
 }
 
+private fun readUtf8Bounded(stream: InputStream, maxBytes: Int): String? {
+    val out = ByteArrayOutputStream()
+    val buf = ByteArray(8192)
+    var total = 0
+    while (true) {
+        val read = stream.read(buf)
+        if (read == -1) break
+        total += read
+        if (total > maxBytes) return null
+        out.write(buf, 0, read)
+    }
+    return out.toByteArray().toString(Charsets.UTF_8)
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NewPlanDialog(
     onCreate: (name: String, preset: RacePreset) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var name by remember { mutableStateOf("Autumn Marathon 42.2K") }
-    var selectedPreset by remember { mutableStateOf(RacePreset.MARATHON) }
+    var name by rememberSaveable { mutableStateOf("Autumn Marathon 42.2K") }
+    var selectedPresetName by rememberSaveable { mutableStateOf(RacePreset.MARATHON.name) }
+    val selectedPreset = RacePreset.entries.find { it.name == selectedPresetName } ?: RacePreset.MARATHON
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -472,7 +505,7 @@ fun NewPlanDialog(
                         FilterChip(
                             selected = selectedPreset == preset,
                             onClick = {
-                                selectedPreset = preset
+                                selectedPresetName = preset.name
                                 name = "${preset.label} Strategy"
                             },
                             label = { Text(preset.label) },

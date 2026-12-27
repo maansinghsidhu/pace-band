@@ -1,0 +1,29 @@
+appId: com.northfield.paceband
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "split_curve_canvas"
+    timeout: 10000
+- takeScreenshot: "01-cold-start-splits"
+- tapOn:
+    id: "pane_tab_vdot"
+- extendedWaitUntil:
+    visible:
+      id: "vdot_score_text"
+    timeout: 5000
+- tapOn:
+    id: "vdot_dist_five_k"
+- tapOn:
+    id: "vdot_minutes_input"
+- eraseText: 4
+- inputText: "19"
+- hideKeyboard
+- tapOn:
+    id: "vdot_calculate_button"
+- assertVisible:
+    id: "vdot_score_text"
+- tapOn:
+    id: "vdot_sync_plan_button"
+- takeScreenshot: "02-vdot-zones"

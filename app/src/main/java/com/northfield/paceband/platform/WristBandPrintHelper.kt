@@ -53,6 +53,7 @@ object WristBandPrintHelper {
     ) : PrintDocumentAdapter() {
 
         private var pdfDocument: PrintedPdfDocument? = null
+        private var rowsPerPage = 36
 
         override fun onLayout(
             oldAttributes: PrintAttributes?,
@@ -61,14 +62,18 @@ object WristBandPrintHelper {
             callback: LayoutResultCallback,
             extras: Bundle?,
         ) {
-            pdfDocument = PrintedPdfDocument(context, newAttributes)
+            val doc = PrintedPdfDocument(context, newAttributes)
+            pdfDocument = doc
             if (cancellationSignal?.isCanceled == true) {
                 callback.onLayoutCancelled()
                 return
             }
+            val usableHeight = (doc.pageHeight - 108).coerceAtLeast(140)
+            rowsPerPage = (usableHeight / 14).coerceAtLeast(8)
+            val totalPages = ((request.splitSummary.checkpoints.size + rowsPerPage - 1) / rowsPerPage).coerceAtLeast(1)
             val info = PrintDocumentInfo.Builder("paceband_wrist_strip.pdf")
                 .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
-                .setPageCount(1)
+                .setPageCount(totalPages)
                 .build()
             callback.onLayoutFinished(info, true)
         }
@@ -79,15 +84,22 @@ object WristBandPrintHelper {
             cancellationSignal: CancellationSignal?,
             callback: WriteResultCallback,
         ) {
-            val doc = pdfDocument ?: return
-            val page = doc.startPage(0)
-            drawDocument(page.canvas)
-            doc.finishPage(page)
-
-            runCatching {
-                FileOutputStream(destination.fileDescriptor).use { out ->
-                    doc.writeTo(out)
+            val doc = pdfDocument
+            if (doc == null) {
+                callback.onWriteFailed("PDF document not initialized.")
+                return
+            }
+            val chunks = request.splitSummary.checkpoints.chunked(rowsPerPage).ifEmpty { listOf(emptyList()) }
+            chunks.forEachIndexed { pageIndex, chunk ->
+                val page = doc.startPage(pageIndex)
+                try {
+                    drawDocumentPage(page.canvas, chunk, pageIndex + 1, chunks.size)
+                } finally {
+                    doc.finishPage(page)
                 }
+            }
+            runCatching {
+                FileOutputStream(destination.fileDescriptor).use { out -> doc.writeTo(out) }
             }.onSuccess {
                 callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
             }.onFailure { err ->
@@ -100,10 +112,15 @@ object WristBandPrintHelper {
             pdfDocument = null
         }
 
-        private fun drawDocument(canvas: Canvas) {
+        private fun drawDocumentPage(
+            canvas: Canvas,
+            rows: List<ComputedSplitCheckpoint>,
+            pageNumber: Int,
+            totalPages: Int,
+        ) {
             val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = Color.BLACK
-                textSize = 14f
+                textSize = 13f
                 typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
             }
             val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -129,12 +146,12 @@ object WristBandPrintHelper {
             }
 
             val margin = 32f
-            val stripWidth = if (request.isCoachBriefing) canvas.width - margin * 2 else 195f
+            val stripWidth = if (request.isCoachBriefing) canvas.width - margin * 2 else 210f
             val unitLabel = if (request.useMetric) "KM" else "MI"
             val title = if (request.isCoachBriefing) {
-                "PACEBAND COACH BRIEFING // ${request.planName}"
+                "PACEBAND COACH // ${request.planName} ($pageNumber/$totalPages)"
             } else {
-                "PACEBAND 1:1 WRIST STRIP"
+                "PACEBAND 1:1 WRIST STRIP ($pageNumber/$totalPages)"
             }
             val goalTxt = UnitFormatters.formatDuration(request.targetTimeSeconds)
             val vdotTxt = UnitFormatters.formatDecimal(request.vdot, 1)
@@ -145,8 +162,6 @@ object WristBandPrintHelper {
 
             val boxTop = margin + 26f
             val rowHeight = 14f
-            val maxRows = ((canvas.height - boxTop - 40f) / rowHeight).toInt().coerceAtLeast(8)
-            val rows = request.splitSummary.checkpoints.take(maxRows)
             val boxBottom = boxTop + (rows.size + 1) * rowHeight + 8f
 
             canvas.drawRect(margin - 6f, boxTop - 6f, margin + stripWidth + 6f, boxBottom + 6f, cutLinePaint)

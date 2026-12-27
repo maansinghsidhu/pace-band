@@ -127,18 +127,29 @@ class CloudSyncRepository(
         _state.update { it.copy(isBusy = true, statusMessage = null) }
         return@withContext runCatching {
             val db = FirebaseFirestore.getInstance(FirebaseApp.getInstance(), BuildConfig.FIRESTORE_DATABASE_ID)
+            val userDoc = db.collection("users").document(uid)
+            val backupDoc = userDoc.collection("backups").document("latest")
+            val remoteSnap = backupDoc.get().await()
+            val remoteUpdated = remoteSnap.getLong("updatedAtMillis") ?: 0L
+            val remotePayload = remoteSnap.getString("payload")
+            val localLastSync = prefs.getSnapshot().lastCloudSyncMillis
+
+            var statusNote = "Synced race plans & benchmarks to ${BuildConfig.FIRESTORE_DATABASE_ID}."
+            if (remotePayload != null && remoteUpdated > localLastSync) {
+                racePlanRepository.importBackupJson(remotePayload).onSuccess { count ->
+                    statusNote = "Pulled $count cloud plan(s) & synced to ${BuildConfig.FIRESTORE_DATABASE_ID}."
+                }
+            }
+
             val backupJson = racePlanRepository.exportBackupJson()
             val now = System.currentTimeMillis()
-            val userDoc = db.collection("users").document(uid)
-            userDoc.collection("backups").document("latest")
-                .set(
-                    mapOf(
-                        "payload" to backupJson,
-                        "updatedAtMillis" to now,
-                        "tenantId" to BuildConfig.FIREBASE_TENANT_ID,
-                    ),
-                )
-                .await()
+            backupDoc.set(
+                mapOf(
+                    "payload" to backupJson,
+                    "updatedAtMillis" to now,
+                    "tenantId" to BuildConfig.FIREBASE_TENANT_ID,
+                ),
+            ).await()
             val snap = prefs.getSnapshot()
             userDoc.collection("preferences").document("settings")
                 .set(
@@ -155,7 +166,7 @@ class CloudSyncRepository(
                 it.copy(
                     isBusy = false,
                     lastSyncMillis = now,
-                    statusMessage = "Synced race plans & benchmarks to ${BuildConfig.FIRESTORE_DATABASE_ID}.",
+                    statusMessage = statusNote,
                 )
             }
             now

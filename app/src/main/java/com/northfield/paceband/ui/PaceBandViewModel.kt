@@ -3,6 +3,7 @@ package com.northfield.paceband.ui
 import android.app.Activity
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.northfield.paceband.PaceBandApp
 import com.northfield.paceband.data.RacePlanRepository
@@ -69,7 +70,10 @@ data class PaceBandUiState(
     val statusMessage: String? = null,
 )
 
-class PaceBandViewModel(application: Application) : AndroidViewModel(application) {
+class PaceBandViewModel(
+    application: Application,
+    private val savedStateHandle: SavedStateHandle,
+) : AndroidViewModel(application) {
     private val app = application as PaceBandApp
     private val repo: RacePlanRepository = app.racePlanRepository
     private val prefs = app.preferencesRepository
@@ -77,10 +81,22 @@ class PaceBandViewModel(application: Application) : AndroidViewModel(application
     private val aiParser = app.courseAiParser
     private val cloudSyncRepo = app.cloudSyncRepository
 
-    private val _uiState = MutableStateFlow(PaceBandUiState())
+    private val initialPane = savedStateHandle.get<String>(KEY_ACTIVE_PANE)
+        ?.let { name -> WorkspacePane.entries.find { it.name == name } }
+        ?: WorkspacePane.SPLITS
+
+    private val _uiState = MutableStateFlow(
+        PaceBandUiState(
+            activePane = initialPane,
+            vdotInputDistanceMeters = savedStateHandle.get<Double>(KEY_VDOT_DIST) ?: 10_000.0,
+            vdotInputTimeSeconds = savedStateHandle.get<Long>(KEY_VDOT_TIME) ?: 2_520L,
+        ),
+    )
     val uiState: StateFlow<PaceBandUiState> = _uiState.asStateFlow()
 
     private var persistJob: Job? = null
+    @Volatile
+    private var hasPendingLocalPlanEdit = false
 
     init {
         viewModelScope.launch {
@@ -100,14 +116,21 @@ class PaceBandViewModel(application: Application) : AndroidViewModel(application
                 val entitlement = src.entitlement
                 val cloud = src.cloud
                 val currentActive = _uiState.value.activePlan
-                val resolvedPlan = plans.find { it.id == userPrefs.activePlanId }
+                val dbPlan = plans.find { it.id == userPrefs.activePlanId }
                     ?: currentActive?.let { cur -> plans.find { it.id == cur.id } }
                     ?: plans.firstOrNull()
+                val resolvedPlan = if (
+                    hasPendingLocalPlanEdit && currentActive != null && dbPlan?.id == currentActive.id
+                ) {
+                    currentActive
+                } else {
+                    dbPlan
+                }
 
                 val profile = resolvedPlan?.let { repo.decodeElevationProfile(it.elevationProfileJson) }
                     ?: RacePreset.MARATHON.defaultElevationProfile
 
-                val splits = resolvedPlan?.let { computeSplits(it, profile) }
+                val splits = resolvedPlan?.let { computeSplits(it, profile, userPrefs.useMetric) }
                 val fuel = if (resolvedPlan != null && splits != null) {
                     computeFuel(resolvedPlan, splits)
                 } else {
@@ -144,6 +167,7 @@ class PaceBandViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun selectPane(pane: WorkspacePane) {
+        savedStateHandle[KEY_ACTIVE_PANE] = pane.name
         _uiState.update { it.copy(activePane = pane) }
     }
 
@@ -242,6 +266,8 @@ class PaceBandViewModel(application: Application) : AndroidViewModel(application
     fun calculateVdot(distanceMeters: Double, timeSeconds: Long, applyToActivePlan: Boolean) {
         val safeDist = distanceMeters.coerceIn(400.0, 250_000.0)
         val safeTime = timeSeconds.coerceIn(45L, 360_000L)
+        savedStateHandle[KEY_VDOT_DIST] = safeDist
+        savedStateHandle[KEY_VDOT_TIME] = safeTime
         val vdot = VdotEngine.vdotFromRace(safeDist, safeTime)
         val zones = VdotEngine.trainingZones(vdot)
         _uiState.update {
@@ -470,8 +496,9 @@ class PaceBandViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun updatePlanDebounced(updatedPlan: RacePlanEntity) {
+        hasPendingLocalPlanEdit = true
         val profile = _uiState.value.elevationProfile
-        val splits = computeSplits(updatedPlan, profile)
+        val splits = computeSplits(updatedPlan, profile, _uiState.value.preferences.useMetric)
         val fuel = computeFuel(updatedPlan, splits)
         val derated = VdotEngine.deratePaceForEnvironment(
             splits.averagePaceSecPerKm,
@@ -492,11 +519,14 @@ class PaceBandViewModel(application: Application) : AndroidViewModel(application
         persistJob = viewModelScope.launch {
             delay(250L)
             repo.saveComputedPlan(updatedPlan, profile)
+            hasPendingLocalPlanEdit = false
             PaceBandGlanceWidget.refreshAll(app)
         }
     }
 
     private fun updatePlanWithElevation(updatedPlan: RacePlanEntity, profile: List<Double>) {
+        persistJob?.cancel()
+        hasPendingLocalPlanEdit = false
         viewModelScope.launch {
             repo.saveComputedPlan(updatedPlan, profile)
             PaceBandGlanceWidget.refreshAll(app)
@@ -504,22 +534,33 @@ class PaceBandViewModel(application: Application) : AndroidViewModel(application
     }
 
     private suspend fun savePlanImmediate(plan: RacePlanEntity) {
+        persistJob?.cancel()
+        hasPendingLocalPlanEdit = false
         repo.saveComputedPlan(plan, _uiState.value.elevationProfile)
         PaceBandGlanceWidget.refreshAll(app)
     }
 
-    private fun computeSplits(plan: RacePlanEntity, profile: List<Double>): SplitPlanSummary =
-        SplitCurveEngine.generateSplits(
-            SplitCurveConfig(
-                distanceMeters = plan.distanceMeters,
-                targetTimeSeconds = plan.targetTimeSeconds,
-                useMetric = _uiState.value.preferences.useMetric,
-                earlyDeltaSecPerKm = plan.earlyDeltaSecPerKm,
-                midDeltaSecPerKm = plan.midDeltaSecPerKm,
-                lateDeltaSecPerKm = plan.lateDeltaSecPerKm,
-                elevationProfileMeters = profile,
-            ),
-        )
+    private fun computeSplits(
+        plan: RacePlanEntity,
+        profile: List<Double>,
+        useMetric: Boolean,
+    ): SplitPlanSummary = SplitCurveEngine.generateSplits(
+        SplitCurveConfig(
+            distanceMeters = plan.distanceMeters,
+            targetTimeSeconds = plan.targetTimeSeconds,
+            useMetric = useMetric,
+            earlyDeltaSecPerKm = plan.earlyDeltaSecPerKm,
+            midDeltaSecPerKm = plan.midDeltaSecPerKm,
+            lateDeltaSecPerKm = plan.lateDeltaSecPerKm,
+            elevationProfileMeters = profile,
+        ),
+    )
+
+    companion object {
+        private const val KEY_ACTIVE_PANE = "active_pane"
+        private const val KEY_VDOT_DIST = "vdot_dist"
+        private const val KEY_VDOT_TIME = "vdot_time"
+    }
 
     private fun computeFuel(plan: RacePlanEntity, splits: SplitPlanSummary): FuelPlanSummary =
         FuelPlannerEngine.generateSchedule(

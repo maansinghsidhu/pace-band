@@ -19,6 +19,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,9 +44,11 @@ fun SplitsPane(
     splitSummary: SplitPlanSummary?,
     fuelSummary: FuelPlanSummary?,
     useMetric: Boolean,
+    canDelete: Boolean,
     onSelectPreset: (RacePreset) -> Unit,
     onSelectStrategy: (SplitStrategyType) -> Unit,
     onAdjustTargetTime: (Long) -> Unit,
+    onDeletePlan: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (plan == null || splitSummary == null) {
@@ -72,9 +75,11 @@ fun SplitsPane(
                 plan = plan,
                 totalGainMeters = splitSummary.totalElevationGainMeters,
                 useMetric = useMetric,
+                canDelete = canDelete,
                 onSelectPreset = onSelectPreset,
                 onSelectStrategy = onSelectStrategy,
                 onAdjustTargetTime = onAdjustTargetTime,
+                onDeletePlan = onDeletePlan,
             )
         }
         item { SplitLedgerHeaderRow(unitLabel = unitLabel) }
@@ -93,9 +98,11 @@ private fun TargetAndPresetsCard(
     plan: RacePlanEntity,
     totalGainMeters: Double,
     useMetric: Boolean,
+    canDelete: Boolean,
     onSelectPreset: (RacePreset) -> Unit,
     onSelectStrategy: (SplitStrategyType) -> Unit,
     onAdjustTargetTime: (Long) -> Unit,
+    onDeletePlan: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -145,7 +152,21 @@ private fun TargetAndPresetsCard(
                 }
             }
         }
-        PresetAndStrategyChips(plan.distanceMeters, onSelectPreset, onSelectStrategy)
+        PresetAndStrategyChips(
+            distanceMeters = plan.distanceMeters,
+            earlyDelta = plan.earlyDeltaSecPerKm,
+            lateDelta = plan.lateDeltaSecPerKm,
+            onSelectPreset = onSelectPreset,
+            onSelectStrategy = onSelectStrategy,
+        )
+        if (canDelete) {
+            OutlinedButton(
+                onClick = onDeletePlan,
+                modifier = Modifier.fillMaxWidth().sizeIn(minHeight = 48.dp).testTag("delete_plan_button"),
+            ) {
+                Text("Delete Active Plan")
+            }
+        }
     }
 }
 
@@ -153,6 +174,8 @@ private fun TargetAndPresetsCard(
 @Composable
 private fun PresetAndStrategyChips(
     distanceMeters: Double,
+    earlyDelta: Double,
+    lateDelta: Double,
     onSelectPreset: (RacePreset) -> Unit,
     onSelectStrategy: (SplitStrategyType) -> Unit,
 ) {
@@ -179,8 +202,10 @@ private fun PresetAndStrategyChips(
             SplitStrategyType.NEGATIVE_3,
             SplitStrategyType.CONSERVATIVE_ULTRA,
         ).forEach { strategy ->
+            val selected = abs(earlyDelta - strategy.earlyDeltaSecPerKm) < 0.5 &&
+                abs(lateDelta - strategy.lateDeltaSecPerKm) < 0.5
             FilterChip(
-                selected = false,
+                selected = selected,
                 onClick = { onSelectStrategy(strategy) },
                 label = { Text(strategy.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag("strategy_${strategy.name.lowercase()}"),
@@ -198,10 +223,34 @@ private fun SplitLedgerHeaderRow(unitLabel: String) {
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(unitLabel, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(0.9f))
-        Text("GRADE", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1.0f))
-        Text("PACE / GAP", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1.5f))
-        Text("ELAPSED", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1.2f))
+        Text(
+            text = unitLabel,
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(0.8f),
+        )
+        Text(
+            text = "GRD",
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(0.9f),
+        )
+        Text(
+            text = "PACE / GAP",
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1.6f),
+        )
+        Text(
+            text = "ELAPSED",
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1.3f),
+        )
     }
 }
 
@@ -231,31 +280,39 @@ private fun SplitLedgerRow(
                 text = UnitFormatters.formatDecimal(distValue, 1),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(0.9f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(0.8f),
             )
             Text(
                 text = UnitFormatters.formatSignedPercent(checkpoint.gradePercent),
                 style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 color = if (checkpoint.gradePercent > 2.0) {
                     MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
-                modifier = Modifier.weight(1.0f),
+                modifier = Modifier.weight(0.9f),
             )
-            Column(modifier = Modifier.weight(1.5f)) {
+            Column(modifier = Modifier.weight(1.6f)) {
                 Text(
                     text = UnitFormatters.formatPace(checkpoint.targetPaceSecPerKm, useMetric),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "GAP ${UnitFormatters.formatPaceShort(checkpoint.gapPaceSecPerKm, useMetric)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.secondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Column(modifier = Modifier.weight(1.2f), horizontalAlignment = Alignment.End) {
+            Column(modifier = Modifier.weight(1.3f), horizontalAlignment = Alignment.End) {
                 Text(
                     text = UnitFormatters.formatDuration(checkpoint.cumulativeSeconds),
                     style = MaterialTheme.typography.titleSmall,
@@ -269,18 +326,23 @@ private fun SplitLedgerRow(
             }
         }
         if (fuelBadge != null) {
-            Spacer(modifier = Modifier.height(6.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Spacer(modifier = Modifier.height(4.dp))
-            val cueText = "FUEL @ ${fuelBadge.triggerMinute}m · ${fuelBadge.label} " +
-                "(${fuelBadge.carbsGrams}g carbs, ${fuelBadge.sodiumMg}mg Na)"
-            Text(
-                text = cueText,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.tertiary,
-            )
+            SplitFuelCueRow(fuelBadge = fuelBadge)
         }
     }
+}
+
+@Composable
+private fun SplitFuelCueRow(fuelBadge: ComputedFuelEvent) {
+    Spacer(modifier = Modifier.height(6.dp))
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Spacer(modifier = Modifier.height(4.dp))
+    val cueText = "FUEL @ ${fuelBadge.triggerMinute}m · ${fuelBadge.label} " +
+        "(${fuelBadge.carbsGrams}g carbs, ${fuelBadge.sodiumMg}mg Na)"
+    Text(
+        text = cueText,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.tertiary,
+    )
 }
 
 private fun findNearestFuelCue(

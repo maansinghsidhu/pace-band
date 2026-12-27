@@ -13,6 +13,7 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.northfield.paceband.BuildConfig
 import com.northfield.paceband.data.local.PreferencesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -73,6 +74,12 @@ class PlayBillingEntitlementRepository(
     @Volatile
     private var hasLocalPreviewOverride = false
 
+    @Volatile
+    private var hasOwnedSubs = false
+
+    @Volatile
+    private var hasOwnedInapp = false
+
     private val productDetailsMap = mutableMapOf<String, ProductDetails>()
 
     private val billingClient: BillingClient = BillingClient.newBuilder(context.applicationContext)
@@ -86,10 +93,12 @@ class PlayBillingEntitlementRepository(
         .build()
 
     override fun start() {
-        scope.launch {
-            val initial = prefs.getSnapshot()
-            if (!hasLocalPreviewOverride) {
-                updateState { copy(isProPreviewEnabled = initial.proPreviewEnabled) }
+        if (BuildConfig.DEBUG) {
+            scope.launch {
+                val initial = prefs.getSnapshot()
+                if (!hasLocalPreviewOverride) {
+                    updateState { copy(isProPreviewEnabled = initial.proPreviewEnabled) }
+                }
             }
         }
         connectAndQuery()
@@ -183,7 +192,7 @@ class PlayBillingEntitlementRepository(
             .build()
         billingClient.queryPurchasesAsync(params) { result, purchases ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                reconcilePurchases(purchases)
+                reconcilePurchases(productType, purchases)
             }
         }
     }
@@ -192,7 +201,7 @@ class PlayBillingEntitlementRepository(
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
                 if (!purchases.isNullOrEmpty()) {
-                    reconcilePurchases(purchases)
+                    reconcilePurchases(null, purchases)
                 }
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> {
@@ -207,20 +216,27 @@ class PlayBillingEntitlementRepository(
         }
     }
 
-    private fun reconcilePurchases(purchases: List<Purchase>) {
+    private fun reconcilePurchases(productType: String?, purchases: List<Purchase>) {
         val validIds = BillingSku.entries.map { it.productId }.toSet()
-        var hasPurchased = _state.value.hasPlayProEntitlement
+        var typeHasPurchased = false
         var hasPending = false
 
         purchases.filter { p -> p.products.any { it in validIds } }.forEach { purchase ->
             when (purchase.purchaseState) {
                 Purchase.PurchaseState.PURCHASED -> {
-                    hasPurchased = true
+                    typeHasPurchased = true
                     acknowledgeIfNeeded(purchase)
                 }
                 Purchase.PurchaseState.PENDING -> hasPending = true
             }
         }
+
+        when (productType) {
+            BillingClient.ProductType.SUBS -> hasOwnedSubs = typeHasPurchased
+            BillingClient.ProductType.INAPP -> hasOwnedInapp = typeHasPurchased
+            else -> if (typeHasPurchased) hasOwnedInapp = true
+        }
+        val hasPurchased = hasOwnedSubs || hasOwnedInapp
 
         updateState {
             copy(
@@ -288,16 +304,20 @@ class PlayBillingEntitlementRepository(
             .build()
 
         billingClient.queryPurchasesAsync(subsParams) { subsRes, subsList ->
-            if (subsRes.responseCode == BillingClient.BillingResponseCode.OK && subsList.isNotEmpty()) {
-                foundAny = true
-                reconcilePurchases(subsList)
+            val subsOk = subsRes.responseCode == BillingClient.BillingResponseCode.OK
+            if (subsOk) {
+                reconcilePurchases(BillingClient.ProductType.SUBS, subsList)
+                if (subsList.isNotEmpty()) foundAny = true
             }
             billingClient.queryPurchasesAsync(inappParams) { inappRes, inappList ->
-                if (inappRes.responseCode == BillingClient.BillingResponseCode.OK && inappList.isNotEmpty()) {
-                    foundAny = true
-                    reconcilePurchases(inappList)
+                val inappOk = inappRes.responseCode == BillingClient.BillingResponseCode.OK
+                if (inappOk) {
+                    reconcilePurchases(BillingClient.ProductType.INAPP, inappList)
+                    if (inappList.isNotEmpty()) foundAny = true
                 }
-                if (!foundAny) {
+                if (!subsOk && !inappOk) {
+                    updateState { copy(statusMessage = "Google Play Billing unavailable. Try again shortly.") }
+                } else if (!foundAny) {
                     updateState { copy(statusMessage = "No active Google Play purchases found.") }
                 }
             }
@@ -305,6 +325,7 @@ class PlayBillingEntitlementRepository(
     }
 
     override fun setProPreviewEnabled(enabled: Boolean) {
+        if (!BuildConfig.DEBUG) return
         hasLocalPreviewOverride = true
         updateState {
             copy(

@@ -381,7 +381,7 @@ private fun HandleStepperChip(
         FilledTonalButton(
             onClick = { onAdjust(-2.0) },
             modifier = Modifier
-                .sizeIn(minWidth = 40.dp, minHeight = 36.dp)
+                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 .testTag("${tagPrefix}_faster"),
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
         ) {
@@ -390,7 +390,7 @@ private fun HandleStepperChip(
         FilledTonalButton(
             onClick = { onAdjust(2.0) },
             modifier = Modifier
-                .sizeIn(minWidth = 40.dp, minHeight = 36.dp)
+                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 .testTag("${tagPrefix}_slower"),
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
         ) {

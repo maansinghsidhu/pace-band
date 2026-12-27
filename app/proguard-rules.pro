@@ -1,7 +1,7 @@
 # PaceBand R8 Full-Mode ProGuard Rules
 
 # Kotlinx Serialization
--keepattributes *Annotation*, InnerClasses
+-keepattributes *Annotation*, InnerClasses, Signature
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** {
     *** Companion;
@@ -18,7 +18,9 @@
 }
 
 # Room & Entities
--keep class * extends androidx.room.RoomDatabase
+-keep class * extends androidx.room.RoomDatabase {
+    <init>();
+}
 -keep @androidx.room.Entity class com.northfield.paceband.** { *; }
 -keep @androidx.room.Dao interface com.northfield.paceband.** { *; }
 -dontwarn androidx.room.**
@@ -32,6 +34,7 @@
 -keep class com.google.firebase.auth.** { *; }
 -keep class com.google.firebase.firestore.** { *; }
 -keep class com.google.android.libraries.identity.googleid.** { *; }
+-keep class androidx.credentials.playservices.** { *; }
 -dontwarn com.google.firebase.**
 -dontwarn com.google.android.gms.**
 
