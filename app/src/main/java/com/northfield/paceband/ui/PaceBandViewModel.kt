@@ -230,13 +230,11 @@ class PaceBandViewModel(
     }
 
     fun applySplitStrategyPreset(strategy: SplitStrategyType) {
-        val (e, m, l) = when (strategy) {
-            SplitStrategyType.EVEN -> Triple(0.0, 0.0, 0.0)
-            SplitStrategyType.NEGATIVE_3 -> Triple(8.0, 0.0, -10.0)
-            SplitStrategyType.CONSERVATIVE_ULTRA -> Triple(14.0, 2.0, -12.0)
-            SplitStrategyType.CUSTOM_RIBBON -> Triple(6.0, 0.0, -8.0)
-        }
-        updateSplitHandles(e, m, l)
+        updateSplitHandles(
+            earlyDelta = strategy.earlyDeltaSecPerKm,
+            midDelta = strategy.midDeltaSecPerKm,
+            lateDelta = strategy.lateDeltaSecPerKm,
+        )
     }
 
     fun updateFuelTargets(

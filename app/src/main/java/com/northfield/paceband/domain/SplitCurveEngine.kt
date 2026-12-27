@@ -3,11 +3,16 @@ package com.northfield.paceband.domain
 import kotlin.math.ceil
 import kotlin.math.roundToLong
 
-enum class SplitStrategyType(val label: String) {
-    CUSTOM_RIBBON("Custom Ribbon"),
-    EVEN("Even Effort"),
-    NEGATIVE_3("3% Negative"),
-    CONSERVATIVE_ULTRA("Conservative Ultra"),
+enum class SplitStrategyType(
+    val label: String,
+    val earlyDeltaSecPerKm: Double,
+    val midDeltaSecPerKm: Double,
+    val lateDeltaSecPerKm: Double,
+) {
+    CUSTOM_RIBBON("Custom Ribbon", 6.0, 0.0, -8.0),
+    EVEN("Even Effort", 0.0, 0.0, 0.0),
+    NEGATIVE_3("3% Negative", 8.0, 0.0, -10.0),
+    CONSERVATIVE_ULTRA("Conservative Ultra", 14.0, 2.0, -12.0),
 }
 
 data class SplitCurveConfig(
