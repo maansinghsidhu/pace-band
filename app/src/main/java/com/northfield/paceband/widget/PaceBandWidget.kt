@@ -29,6 +29,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.northfield.paceband.MainActivity
+import com.northfield.paceband.R
 import com.northfield.paceband.data.local.PaceBandDatabase
 import com.northfield.paceband.data.local.PreferencesRepository
 import com.northfield.paceband.domain.TrainingZoneType
@@ -75,7 +76,7 @@ class PaceBandGlanceWidget : GlanceAppWidget() {
         }
 
         WidgetSnapshot(
-            planName = plan?.name ?: "Autumn Marathon 42.2K",
+            planName = plan?.name ?: context.getString(R.string.dialog_new_plan_default_name),
             daysToRace = daysRemaining,
             vdot = vdot,
             goalDuration = UnitFormatters.formatDuration(plan?.targetTimeSeconds ?: 11_700L),
@@ -129,7 +130,11 @@ private fun PaceBandWidgetContent(context: Context, snapshot: WidgetSnapshot) {
                     maxLines = 1,
                 )
                 Text(
-                    text = "Goal ${snapshot.goalDuration} · VDOT ${UnitFormatters.formatDecimal(snapshot.vdot, 1)}",
+                    text = context.getString(
+                        R.string.widget_goal_vdot_fmt,
+                        snapshot.goalDuration,
+                        UnitFormatters.formatDecimal(snapshot.vdot, 1),
+                    ),
                     style = TextStyle(color = textMuted, fontSize = 11.sp),
                     maxLines = 1,
                 )
@@ -149,9 +154,27 @@ private fun PaceBandWidgetContent(context: Context, snapshot: WidgetSnapshot) {
                 .background(cardBg)
                 .padding(8.dp),
         ) {
-            WidgetZoneCell("EASY", snapshot.easyPace, textMuted, textPrimary, GlanceModifier.defaultWeight())
-            WidgetZoneCell("THRESH", snapshot.thresholdPace, textMuted, orange, GlanceModifier.defaultWeight())
-            WidgetZoneCell("INTVL", snapshot.intervalPace, textMuted, textPrimary, GlanceModifier.defaultWeight())
+            WidgetZoneCell(
+                context.getString(R.string.widget_zone_easy),
+                snapshot.easyPace,
+                textMuted,
+                textPrimary,
+                GlanceModifier.defaultWeight(),
+            )
+            WidgetZoneCell(
+                context.getString(R.string.widget_zone_thresh),
+                snapshot.thresholdPace,
+                textMuted,
+                orange,
+                GlanceModifier.defaultWeight(),
+            )
+            WidgetZoneCell(
+                context.getString(R.string.widget_zone_intvl),
+                snapshot.intervalPace,
+                textMuted,
+                textPrimary,
+                GlanceModifier.defaultWeight(),
+            )
         }
     }
 }

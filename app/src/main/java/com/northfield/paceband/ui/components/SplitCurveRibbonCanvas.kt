@@ -39,9 +39,11 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.northfield.paceband.R
 import com.northfield.paceband.domain.SplitCurveEngine
 import com.northfield.paceband.domain.SplitPlanSummary
 import com.northfield.paceband.domain.UnitFormatters
@@ -141,15 +143,27 @@ private fun HandleSteppersRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        HandleStepperChip("Start", earlyDeltaSecPerKm, "handle_start") { d ->
+        HandleStepperChip(
+            label = stringResource(R.string.handle_start),
+            deltaSec = earlyDeltaSecPerKm,
+            tagPrefix = "handle_start",
+        ) { d ->
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onHandlesChanged((earlyDeltaSecPerKm + d).coerceIn(-25.0, 25.0), midDeltaSecPerKm, lateDeltaSecPerKm)
         }
-        HandleStepperChip("Mid", midDeltaSecPerKm, "handle_mid") { d ->
+        HandleStepperChip(
+            label = stringResource(R.string.handle_mid),
+            deltaSec = midDeltaSecPerKm,
+            tagPrefix = "handle_mid",
+        ) { d ->
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onHandlesChanged(earlyDeltaSecPerKm, (midDeltaSecPerKm + d).coerceIn(-20.0, 20.0), lateDeltaSecPerKm)
         }
-        HandleStepperChip("Finish", lateDeltaSecPerKm, "handle_finish") { d ->
+        HandleStepperChip(
+            label = stringResource(R.string.handle_finish),
+            deltaSec = lateDeltaSecPerKm,
+            tagPrefix = "handle_finish",
+        ) { d ->
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             onHandlesChanged(earlyDeltaSecPerKm, midDeltaSecPerKm, (lateDeltaSecPerKm + d).coerceIn(-25.0, 25.0))
         }
@@ -174,12 +188,12 @@ private fun RibbonTelemetryHeader(
     ) {
         Column {
             Text(
-                text = "SPLIT-CURVE RIBBON",
+                text = stringResource(R.string.split_curve_band_header),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "1st $firstHalf -> 2nd $secondHalf",
+                text = stringResource(R.string.split_half_comparison_fmt, firstHalf, secondHalf),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag("half_split_readout"),
@@ -187,12 +201,12 @@ private fun RibbonTelemetryHeader(
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = "AVG $avgPace",
+                text = stringResource(R.string.split_avg_pace_fmt, avgPace),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
             Text(
-                text = "Delta $deltaStr",
+                text = stringResource(R.string.split_delta_fmt, deltaStr),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.testTag("split_delta_readout"),
@@ -219,6 +233,8 @@ private fun SplitRibbonCanvas(
     val handleCore = MaterialTheme.colorScheme.onSurface
     var dragStarted by remember { mutableStateOf(false) }
 
+    val ribbonDesc = stringResource(R.string.split_curve_cd)
+
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
@@ -227,7 +243,7 @@ private fun SplitRibbonCanvas(
             .border(1.dp, gridColor, MaterialTheme.shapes.small)
             .testTag("split_curve_canvas")
             .semantics {
-                contentDescription = "Interactive negative-split curve and elevation profile canvas"
+                contentDescription = ribbonDesc
             }
             .pointerInput(Unit) {
                 detectDragGestures(

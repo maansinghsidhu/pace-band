@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -53,10 +54,12 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.northfield.paceband.R
 import com.northfield.paceband.platform.WristBandPrintHelper
 import com.northfield.paceband.platform.WristBandPrintRequest
 import com.northfield.paceband.ui.components.SplitCurveRibbonCard
@@ -115,7 +118,7 @@ fun PaceBandRootScreen(
                     onCopyCsv = {
                         val csv = viewModel.exportCsvString()
                         copyToClipboard(context, "PaceBand CSV", csv)
-                        viewModel.postMessage("Copied formula-safe CSV splits to clipboard.")
+                        viewModel.postMessage(context.getString(R.string.msg_copied_csv))
                     },
                     onRequestDeletePlan = { showDeleteConfirm = true },
                     modifier = Modifier.fillMaxSize().padding(innerPadding),
@@ -339,7 +342,7 @@ private fun SwissTopHeaderRail(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = "PACEBAND",
+            text = stringResource(R.string.brand_header_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -351,7 +354,11 @@ private fun SwissTopHeaderRail(
             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("unit_toggle_button"),
             contentPadding = PaddingValues(horizontal = 10.dp),
         ) {
-            Text(if (useMetric) "KM" else "MI", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Text(
+                text = stringResource(if (useMetric) R.string.unit_km else R.string.unit_mi),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+            )
         }
         FilledTonalButton(
             onClick = onOpenPaywall,
@@ -359,7 +366,7 @@ private fun SwissTopHeaderRail(
             contentPadding = PaddingValues(horizontal = 10.dp),
         ) {
             Text(
-                text = if (isPro) "PRO" else "FREE",
+                text = stringResource(if (isPro) R.string.tier_pro else R.string.tier_free),
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 color = if (isPro) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
@@ -369,13 +376,13 @@ private fun SwissTopHeaderRail(
             onClick = onOpenExport,
             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("header_export_button"),
         ) {
-            Icon(Icons.Outlined.Print, contentDescription = "Export and print wrist pace-band")
+            Icon(Icons.Outlined.Print, contentDescription = stringResource(R.string.action_export))
         }
         IconButton(
             onClick = onOpenSettings,
             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("header_settings_button"),
         ) {
-            Icon(Icons.Outlined.Settings, contentDescription = "Settings and cloud sync")
+            Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.action_settings))
         }
     }
 }
@@ -407,8 +414,8 @@ private fun PlanSelectorStrip(
             modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("new_plan_button"),
             contentPadding = PaddingValues(horizontal = 10.dp),
         ) {
-            Icon(Icons.Outlined.Add, contentDescription = "Create new race plan")
-            Text("Plan", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.action_new_plan))
+            Text(stringResource(R.string.action_plan_short), style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
 }
@@ -429,11 +436,19 @@ private fun PaneSwitcherBar(
             FilterChip(
                 selected = activePane == pane,
                 onClick = { onSelectPane(pane) },
-                label = { Text(pane.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                label = { Text(stringResource(pane.labelRes()), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 modifier = Modifier.testTag("pane_tab_${pane.name.lowercase()}"),
             )
         }
     }
+}
+
+@StringRes
+private fun WorkspacePane.labelRes(): Int = when (this) {
+    WorkspacePane.SPLITS -> R.string.pane_splits
+    WorkspacePane.FUEL -> R.string.pane_fuel
+    WorkspacePane.VDOT -> R.string.pane_vdot
+    WorkspacePane.AI -> R.string.pane_ai
 }
 
 @Composable
@@ -444,15 +459,15 @@ private fun DeletePlanConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete Race Plan?") },
-        text = { Text("Remove \"$planName\" and its split/fuel checkpoints from this device?") },
+        title = { Text(stringResource(R.string.dialog_delete_plan_title)) },
+        text = { Text(stringResource(R.string.dialog_delete_plan_body, planName)) },
         confirmButton = {
             TextButton(onClick = onConfirm, modifier = Modifier.testTag("confirm_delete_plan_button")) {
-                Text("Delete")
+                Text(stringResource(R.string.action_delete))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -488,7 +503,7 @@ private fun ActiveDialogsAndSheets(
             onCopyCsv = {
                 copyToClipboard(context, "PaceBand CSV", viewModel.exportCsvString())
                 viewModel.setShowExportSheet(false)
-                viewModel.postMessage("Copied formula-safe CSV splits to clipboard.")
+                viewModel.postMessage(context.getString(R.string.msg_copied_csv))
             },
             onShareSummary = {
                 val summary = viewModel.exportShareText()
@@ -496,7 +511,7 @@ private fun ActiveDialogsAndSheets(
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, summary)
                 }
-                context.startActivity(Intent.createChooser(intent, "Share PaceBand Strategy"))
+                context.startActivity(Intent.createChooser(intent, context.getString(R.string.share_strategy_chooser)))
                 viewModel.setShowExportSheet(false)
             },
             onPrintWristBand = {

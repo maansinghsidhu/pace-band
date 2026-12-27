@@ -36,7 +36,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.paceband.R
 import com.northfield.paceband.data.local.RacePlanEntity
 import com.northfield.paceband.data.local.VdotBenchmarkEntity
 import com.northfield.paceband.domain.DeratedPaceResult
@@ -67,6 +69,8 @@ fun VdotPane(
 
     val parsedSeconds = ((minutesInput.toLongOrNull() ?: 0L) * 60L + (secondsInput.toLongOrNull() ?: 0L))
         .coerceIn(60L, 180_000L)
+    val presetMatch = RacePreset.entries.find { abs(it.distanceMeters - selectedDist) < 120.0 }
+    val benchmarkLabel = stringResource(R.string.vdot_time_trial_fmt, presetMatch?.label ?: "Race")
 
     LazyColumn(
         modifier = modifier.fillMaxWidth().testTag("vdot_zones_list"),
@@ -83,11 +87,7 @@ fun VdotPane(
                 onMinutesChange = { minutesInput = it.filter(Char::isDigit).take(3) },
                 onSecondsChange = { secondsInput = it.filter(Char::isDigit).take(2) },
                 onCompute = { apply -> onComputeVdot(selectedDist, parsedSeconds, apply) },
-                onLogBenchmark = {
-                    val presetMatch = RacePreset.entries.find { abs(it.distanceMeters - selectedDist) < 120.0 }
-                    val label = presetMatch?.label ?: "Race"
-                    onLogBenchmark("$label Time Trial", selectedDist, parsedSeconds)
-                },
+                onLogBenchmark = { onLogBenchmark(benchmarkLabel, selectedDist, parsedSeconds) },
             )
         }
         items(zones, key = { it.type.code }) { zone ->
@@ -150,14 +150,14 @@ private fun VdotCalculatorCard(
             OutlinedTextField(
                 value = minutesInput,
                 onValueChange = onMinutesChange,
-                label = { Text("Total Min") },
+                label = { Text(stringResource(R.string.vdot_total_min)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f).testTag("vdot_minutes_input"),
             )
             OutlinedTextField(
                 value = secondsInput,
                 onValueChange = onSecondsChange,
-                label = { Text("Sec") },
+                label = { Text(stringResource(R.string.vdot_sec)) },
                 singleLine = true,
                 modifier = Modifier.weight(0.7f).testTag("vdot_seconds_input"),
             )
@@ -167,13 +167,13 @@ private fun VdotCalculatorCard(
                 onClick = { onCompute(false) },
                 modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("vdot_calculate_button"),
             ) {
-                Text("Calculate Zones")
+                Text(stringResource(R.string.vdot_calculate_zones))
             }
             FilledTonalButton(
                 onClick = { onCompute(true) },
                 modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("vdot_sync_plan_button"),
             ) {
-                Text("Apply to Race Goal")
+                Text(stringResource(R.string.vdot_apply_goal))
             }
         }
     }
@@ -192,7 +192,7 @@ private fun VdotScoreHeader(
     ) {
         Column {
             Text(
-                text = "JACK DANIELS VDOT",
+                text = stringResource(R.string.vdot_jack_daniels_label),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -207,7 +207,7 @@ private fun VdotScoreHeader(
             onClick = onLogBenchmark,
             modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("vdot_log_benchmark_button"),
         ) {
-            Text("Log Benchmark")
+            Text(stringResource(R.string.vdot_save_benchmark))
         }
     }
 }
@@ -266,7 +266,7 @@ private fun VdotProgressionCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "SEASON VDOT PROGRESSION",
+                text = stringResource(R.string.vdot_progression_header),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
@@ -275,13 +275,13 @@ private fun VdotProgressionCard(
                     onClick = onOpenPaywall,
                     modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
-                    Text("PRO")
+                    Text(stringResource(R.string.tier_pro))
                 }
             }
         }
         if (!isPro) {
             Text(
-                text = "Unlock Pro to chart multi-season VDOT progression across all logged races.",
+                text = stringResource(R.string.vdot_progression_locked),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -289,7 +289,7 @@ private fun VdotProgressionCard(
             VdotProgressionChart(benchmarks = benchmarks)
         } else {
             Text(
-                text = "Log at least 2 race benchmarks to plot your progression curve.",
+                text = stringResource(R.string.vdot_progression_empty),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -326,7 +326,7 @@ private fun VdotProgressionChart(benchmarks: List<VdotBenchmarkEntity>) {
         val vdotTxt = UnitFormatters.formatDecimal(b.computedVdot, 1)
         val timeTxt = UnitFormatters.formatDuration(b.finishTimeSeconds)
         Text(
-            text = "${b.label}: VDOT $vdotTxt ($timeTxt)",
+            text = stringResource(R.string.vdot_benchmark_row_fmt, b.label, vdotTxt, timeTxt),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -359,7 +359,7 @@ private fun EnvironmentDeratingCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "HEAT & ALTITUDE DERATING",
+                text = stringResource(R.string.vdot_derating_header),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.secondary,
             )
@@ -368,13 +368,13 @@ private fun EnvironmentDeratingCard(
                     onClick = onOpenPaywall,
                     modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
                 ) {
-                    Text("PRO")
+                    Text(stringResource(R.string.tier_pro))
                 }
             }
         }
         if (!isPro) {
             Text(
-                text = "Pro adjusts race pace & fluid targets for race-day heat (>15°C) and altitude (>1000m).",
+                text = stringResource(R.string.vdot_derating_locked),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -383,7 +383,7 @@ private fun EnvironmentDeratingCard(
             val penTxt = UnitFormatters.formatDecimal(derated.totalPenaltyPercent, 1)
             val bump = derated.recommendedFluidBumpMlPerHr
             Text(
-                text = "Adjusted Pace: $adjPace (+$penTxt%, +${bump}mL/hr)",
+                text = stringResource(R.string.vdot_derated_result_fmt, adjPace, penTxt, bump),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
             )

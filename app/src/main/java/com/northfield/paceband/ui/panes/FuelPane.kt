@@ -20,7 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.northfield.paceband.R
 import com.northfield.paceband.data.local.RacePlanEntity
 import com.northfield.paceband.domain.ComputedFuelEvent
 import com.northfield.paceband.domain.FuelPlanSummary
@@ -38,7 +40,7 @@ fun FuelPane(
     if (plan == null || fuelSummary == null) {
         Column(modifier = modifier.fillMaxWidth().padding(16.dp)) {
             Text(
-                text = "Select a race plan to build your carbohydrate, fluid, and sodium gel timeline.",
+                text = stringResource(R.string.fuel_empty_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -100,28 +102,28 @@ private fun FuelStepperGrid(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         FuelStepperBox(
-            label = "Carbs/hr",
+            label = stringResource(R.string.fuel_carbs_hr),
             valueText = "${c}g",
             tagPrefix = "fuel_carbs",
             onMinus = { onUpdateFuelTargets(c - 5, f, s, i) },
             onPlus = { onUpdateFuelTargets(c + 5, f, s, i) },
         )
         FuelStepperBox(
-            label = "Fluid/hr",
+            label = stringResource(R.string.fuel_fluid_hr),
             valueText = "${f}mL",
             tagPrefix = "fuel_fluid",
             onMinus = { onUpdateFuelTargets(c, f - 50, s, i) },
             onPlus = { onUpdateFuelTargets(c, f + 50, s, i) },
         )
         FuelStepperBox(
-            label = "Sodium/hr",
+            label = stringResource(R.string.fuel_sodium_hr),
             valueText = "${s}mg",
             tagPrefix = "fuel_sodium",
             onMinus = { onUpdateFuelTargets(c, f, s - 50, i) },
             onPlus = { onUpdateFuelTargets(c, f, s + 50, i) },
         )
         FuelStepperBox(
-            label = "Interval",
+            label = stringResource(R.string.fuel_gel_interval),
             valueText = "${i}m",
             tagPrefix = "fuel_interval",
             onMinus = { onUpdateFuelTargets(c, f, s, i - 5) },
@@ -142,18 +144,27 @@ private fun FuelControlsHeader(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "HOURLY FUEL TARGETS",
+                text = stringResource(R.string.fuel_targets_header),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "${summary.totalCarbsGrams}g Carbs · ${summary.totalFluidMl}mL · ${summary.totalSodiumMg}mg Na",
+                text = stringResource(
+                    R.string.fuel_totals_fmt,
+                    summary.totalCarbsGrams,
+                    summary.totalFluidMl,
+                    summary.totalSodiumMg,
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag("fuel_totals_summary"),
             )
             Text(
-                text = "${summary.gelCount} intake cues · ${summary.totalCaffeineMg}mg total caffeine",
+                text = stringResource(
+                    R.string.fuel_cues_caffeine_fmt,
+                    summary.gelCount,
+                    summary.totalCaffeineMg,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.tertiary,
             )
@@ -162,7 +173,7 @@ private fun FuelControlsHeader(
             onClick = onCopyCsv,
             modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("fuel_copy_csv_button"),
         ) {
-            Text("Copy CSV")
+            Text(stringResource(R.string.action_copy_csv))
         }
     }
 }
@@ -235,12 +246,12 @@ private fun FuelTimelineItemCard(
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = "${event.carbsGrams}g CHO",
+                text = stringResource(R.string.fuel_cho_fmt, event.carbsGrams),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.tertiary,
             )
             Text(
-                text = "${event.fluidMl}mL · ${event.sodiumMg}mg",
+                text = stringResource(R.string.fuel_water_sodium_fmt, event.fluidMl, event.sodiumMg),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.secondary,
             )
