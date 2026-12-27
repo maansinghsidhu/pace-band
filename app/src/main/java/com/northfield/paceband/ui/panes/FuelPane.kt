@@ -91,93 +91,41 @@ private fun FuelStepperGrid(
     plan: RacePlanEntity,
     onUpdateFuelTargets: (carbsHr: Int, fluidHr: Int, sodiumHr: Int, intervalMin: Int) -> Unit,
 ) {
+    val c = plan.carbGramsPerHour
+    val f = plan.fluidMlPerHour
+    val s = plan.sodiumMgPerHour
+    val i = plan.gelIntervalMinutes
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         FuelStepperBox(
             label = "Carbs/hr",
-            valueText = "${plan.carbGramsPerHour}g",
+            valueText = "${c}g",
             tagPrefix = "fuel_carbs",
-            onMinus = {
-                onUpdateFuelTargets(
-                    plan.carbGramsPerHour - 5,
-                    plan.fluidMlPerHour,
-                    plan.sodiumMgPerHour,
-                    plan.gelIntervalMinutes,
-                )
-            },
-            onPlus = {
-                onUpdateFuelTargets(
-                    plan.carbGramsPerHour + 5,
-                    plan.fluidMlPerHour,
-                    plan.sodiumMgPerHour,
-                    plan.gelIntervalMinutes,
-                )
-            },
+            onMinus = { onUpdateFuelTargets(c - 5, f, s, i) },
+            onPlus = { onUpdateFuelTargets(c + 5, f, s, i) },
         )
         FuelStepperBox(
             label = "Fluid/hr",
-            valueText = "${plan.fluidMlPerHour}mL",
+            valueText = "${f}mL",
             tagPrefix = "fuel_fluid",
-            onMinus = {
-                onUpdateFuelTargets(
-                    plan.carbGramsPerHour,
-                    plan.fluidMlPerHour - 50,
-                    plan.sodiumMgPerHour,
-                    plan.gelIntervalMinutes,
-                )
-            },
-            onPlus = {
-                onUpdateFuelTargets(
-                    plan.carbGramsPerHour,
-                    plan.fluidMlPerHour + 50,
-                    plan.sodiumMgPerHour,
-                    plan.gelIntervalMinutes,
-                )
-            },
+            onMinus = { onUpdateFuelTargets(c, f - 50, s, i) },
+            onPlus = { onUpdateFuelTargets(c, f + 50, s, i) },
         )
         FuelStepperBox(
             label = "Sodium/hr",
-            valueText = "${plan.sodiumMgPerHour}mg",
+            valueText = "${s}mg",
             tagPrefix = "fuel_sodium",
-            onMinus = {
-                onUpdateFuelTargets(
-                    plan.carbGramsPerHour,
-                    plan.fluidMlPerHour,
-                    plan.sodiumMgPerHour - 50,
-                    plan.gelIntervalMinutes,
-                )
-            },
-            onPlus = {
-                onUpdateFuelTargets(
-                    plan.carbGramsPerHour,
-                    plan.fluidMlPerHour,
-                    plan.sodiumMgPerHour + 50,
-                    plan.gelIntervalMinutes,
-                )
-            },
+            onMinus = { onUpdateFuelTargets(c, f, s - 50, i) },
+            onPlus = { onUpdateFuelTargets(c, f, s + 50, i) },
         )
         FuelStepperBox(
             label = "Interval",
-            valueText = "${plan.gelIntervalMinutes}m",
+            valueText = "${i}m",
             tagPrefix = "fuel_interval",
-            onMinus = {
-                onUpdateFuelTargets(
-                    plan.carbGramsPerHour,
-                    plan.fluidMlPerHour,
-                    plan.sodiumMgPerHour,
-                    plan.gelIntervalMinutes - 5,
-                )
-            },
-            onPlus = {
-                onUpdateFuelTargets(
-                    plan.carbGramsPerHour,
-                    plan.fluidMlPerHour,
-                    plan.sodiumMgPerHour,
-                    plan.gelIntervalMinutes + 5,
-                )
-            },
+            onMinus = { onUpdateFuelTargets(c, f, s, i - 5) },
+            onPlus = { onUpdateFuelTargets(c, f, s, i + 5) },
         )
     }
 }
