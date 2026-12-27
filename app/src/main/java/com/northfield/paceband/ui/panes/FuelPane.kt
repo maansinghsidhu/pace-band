@@ -189,14 +189,14 @@ private fun FuelStepperBox(
         }
         FilledTonalButton(
             onClick = onMinus,
-            modifier = Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp).testTag("${tagPrefix}_minus"),
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("${tagPrefix}_minus"),
             contentPadding = PaddingValues(0.dp),
         ) {
             Text("-", style = MaterialTheme.typography.titleMedium)
         }
         FilledTonalButton(
             onClick = onPlus,
-            modifier = Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp).testTag("${tagPrefix}_plus"),
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("${tagPrefix}_plus"),
             contentPadding = PaddingValues(0.dp),
         ) {
             Text("+", style = MaterialTheme.typography.titleMedium)

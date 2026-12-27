@@ -27,7 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,11 +61,11 @@ fun VdotPane(
     onOpenPaywall: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var selectedDist by remember { mutableDoubleStateOf(10_000.0) }
-    var minutesInput by remember { mutableStateOf("42") }
-    var secondsInput by remember { mutableStateOf("00") }
+    var selectedDist by rememberSaveable { mutableDoubleStateOf(10_000.0) }
+    var minutesInput by rememberSaveable { mutableStateOf("42") }
+    var secondsInput by rememberSaveable { mutableStateOf("00") }
 
-    val parsedSeconds = ((minutesInput.toLongOrNull() ?: 42L) * 60L + (secondsInput.toLongOrNull() ?: 0L))
+    val parsedSeconds = ((minutesInput.toLongOrNull() ?: 0L) * 60L + (secondsInput.toLongOrNull() ?: 0L))
         .coerceIn(60L, 180_000L)
 
     LazyColumn(
@@ -179,15 +179,16 @@ private fun VdotCalculatorCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun VdotScoreHeader(
     computedVdot: Double,
     onLogBenchmark: () -> Unit,
 ) {
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Column {
             Text(
@@ -211,20 +212,21 @@ private fun VdotScoreHeader(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TrainingZoneRowCard(zone: TrainingPaceZone, useMetric: Boolean) {
     val fast = UnitFormatters.formatPaceShort(zone.fastPaceSecPerKm, useMetric)
     val slow = UnitFormatters.formatPace(zone.slowPaceSecPerKm, useMetric)
-    Row(
+    FlowRow(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.shapes.small)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
             .padding(12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.padding(end = 8.dp)) {
             Text(
                 text = "${zone.type.code} · ${zone.type.title}",
                 style = MaterialTheme.typography.titleSmall,
@@ -250,8 +252,6 @@ private fun VdotProgressionCard(
     isPro: Boolean,
     onOpenPaywall: () -> Unit,
 ) {
-    val lineColor = PaceBandPalette.BrandRibbonOrange
-    val gridColor = MaterialTheme.colorScheme.outlineVariant
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -271,7 +271,10 @@ private fun VdotProgressionCard(
                 color = MaterialTheme.colorScheme.secondary,
             )
             if (!isPro) {
-                FilledTonalButton(onClick = onOpenPaywall, modifier = Modifier.sizeIn(minHeight = 40.dp)) {
+                FilledTonalButton(
+                    onClick = onOpenPaywall,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
                     Text("PRO")
                 }
             }
@@ -283,37 +286,50 @@ private fun VdotProgressionCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else if (benchmarks.size >= 2) {
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(92.dp)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.shapes.small)
-                    .border(1.dp, gridColor, MaterialTheme.shapes.small),
-            ) {
-                val pad = 16.dp.toPx()
-                val minV = (benchmarks.minOf { it.computedVdot } - 2.0).coerceAtLeast(20.0)
-                val maxV = (benchmarks.maxOf { it.computedVdot } + 2.0).coerceAtMost(85.0)
-                val span = (maxV - minV).coerceAtLeast(2.0)
-                val path = Path()
-                benchmarks.forEachIndexed { idx, item ->
-                    val x = pad + (size.width - pad * 2) * (idx.toFloat() / (benchmarks.size - 1))
-                    val norm = ((item.computedVdot - minV) / span).toFloat()
-                    val y = size.height - pad - norm * (size.height - pad * 2)
-                    if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                    drawCircle(lineColor, radius = 4.5.dp.toPx(), center = Offset(x, y))
-                }
-                drawPath(path, color = lineColor, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
-            }
-            benchmarks.takeLast(3).forEach { b ->
-                val vdotTxt = UnitFormatters.formatDecimal(b.computedVdot, 1)
-                val timeTxt = UnitFormatters.formatDuration(b.finishTimeSeconds)
-                Text(
-                    text = "${b.label}: VDOT $vdotTxt ($timeTxt)",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
+            VdotProgressionChart(benchmarks = benchmarks)
+        } else {
+            Text(
+                text = "Log at least 2 race benchmarks to plot your progression curve.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+    }
+}
+
+@Composable
+private fun VdotProgressionChart(benchmarks: List<VdotBenchmarkEntity>) {
+    val lineColor = PaceBandPalette.BrandRibbonOrange
+    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(92.dp)
+            .background(MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.shapes.small)
+            .border(1.dp, gridColor, MaterialTheme.shapes.small),
+    ) {
+        val pad = 16.dp.toPx()
+        val minV = (benchmarks.minOf { it.computedVdot } - 2.0).coerceAtLeast(20.0)
+        val maxV = (benchmarks.maxOf { it.computedVdot } + 2.0).coerceAtMost(85.0)
+        val span = (maxV - minV).coerceAtLeast(2.0)
+        val path = Path()
+        benchmarks.forEachIndexed { idx, item ->
+            val x = pad + (size.width - pad * 2) * (idx.toFloat() / (benchmarks.size - 1))
+            val norm = ((item.computedVdot - minV) / span).toFloat()
+            val y = size.height - pad - norm * (size.height - pad * 2)
+            if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            drawCircle(lineColor, radius = 4.5.dp.toPx(), center = Offset(x, y))
+        }
+        drawPath(path, color = lineColor, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
+    }
+    benchmarks.takeLast(3).forEach { b ->
+        val vdotTxt = UnitFormatters.formatDecimal(b.computedVdot, 1)
+        val timeTxt = UnitFormatters.formatDuration(b.finishTimeSeconds)
+        Text(
+            text = "${b.label}: VDOT $vdotTxt ($timeTxt)",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
@@ -348,7 +364,10 @@ private fun EnvironmentDeratingCard(
                 color = MaterialTheme.colorScheme.secondary,
             )
             if (!isPro) {
-                FilledTonalButton(onClick = onOpenPaywall, modifier = Modifier.sizeIn(minHeight = 40.dp)) {
+                FilledTonalButton(
+                    onClick = onOpenPaywall,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
                     Text("PRO")
                 }
             }

@@ -1,0 +1,51 @@
+appId: com.northfield.paceband
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "tier_badge_button"
+    timeout: 10000
+- tapOn:
+    id: "tier_badge_button"
+- extendedWaitUntil:
+    visible:
+      id: "pro_preview_switch"
+    timeout: 5000
+- takeScreenshot: "05-pro-paywall"
+- tapOn:
+    id: "pro_preview_switch"
+- tapOn:
+    id: "sheet_close_button"
+- extendedWaitUntil:
+    visible: "PRO"
+    timeout: 5000
+- tapOn:
+    id: "pane_tab_ai"
+- extendedWaitUntil:
+    visible:
+      id: "ai_analyze_sample_button"
+    timeout: 5000
+- tapOn:
+    id: "ai_analyze_sample_button"
+- extendedWaitUntil:
+    visible:
+      id: "ai_apply_plan_button"
+    timeout: 10000
+- takeScreenshot: "06-ai-course-parser"
+- tapOn:
+    id: "ai_apply_plan_button"
+- extendedWaitUntil:
+    visible:
+      id: "split_curve_canvas"
+    timeout: 5000
+- tapOn:
+    id: "header_export_button"
+- extendedWaitUntil:
+    visible:
+      id: "export_print_wrist_band_button"
+    timeout: 5000
+- assertVisible: "Print 1:1 Wrist Pace-Band PDF"
+- takeScreenshot: "07-export-wrist-band"
+- tapOn:
+    id: "export_close_button"

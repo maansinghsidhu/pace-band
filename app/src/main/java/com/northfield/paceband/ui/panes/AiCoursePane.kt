@@ -27,7 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.northfield.paceband.domain.UnitFormatters
 import com.northfield.paceband.platform.AiAidStationMarker
 import com.northfield.paceband.platform.AiCourseFuelAnalysis
+import java.io.ByteArrayOutputStream
 
 @Composable
 fun AiCoursePane(
@@ -50,7 +51,7 @@ fun AiCoursePane(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var runnerNotes by remember { mutableStateOf("Mountain 50K course with late climb and 30g isotonic gels") }
+    var runnerNotes by rememberSaveable { mutableStateOf("Mountain 50K course with late climb and 30g isotonic gels") }
 
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
@@ -144,7 +145,10 @@ private fun AiCourseScannerCard(
                 color = MaterialTheme.colorScheme.secondary,
             )
             if (!isPro) {
-                FilledTonalButton(onClick = onOpenPaywall, modifier = Modifier.sizeIn(minHeight = 40.dp)) {
+                FilledTonalButton(
+                    onClick = onOpenPaywall,
+                    modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
                     Text("PRO")
                 }
             }
@@ -254,7 +258,16 @@ private fun AiAidStationRow(marker: AiAidStationMarker) {
 private fun readBoundedBytes(context: Context, uri: Uri): ByteArray? = runCatching {
     val maxBytes = 8 * 1024 * 1024
     context.contentResolver.openInputStream(uri)?.use { stream ->
-        val buffer = stream.readBytes()
-        if (buffer.size <= maxBytes) buffer else buffer.copyOf(maxBytes)
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        var remaining = maxBytes
+        while (remaining > 0) {
+            val toRead = minOf(buf.size, remaining)
+            val read = stream.read(buf, 0, toRead)
+            if (read == -1) break
+            out.write(buf, 0, read)
+            remaining -= read
+        }
+        out.toByteArray()
     }
 }.getOrNull()

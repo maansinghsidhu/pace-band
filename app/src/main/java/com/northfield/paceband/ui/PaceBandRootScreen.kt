@@ -13,22 +13,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
@@ -39,9 +40,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -72,6 +78,7 @@ fun PaceBandRootScreen(
     val context = LocalContext.current
     val activity = remember(context) { context.findActivity() }
     val snackbarHostState = remember { SnackbarHostState() }
+    var showDeleteConfirm by rememberSaveable { mutableStateOf(false) }
 
     val activeMessage = state.statusMessage ?: state.entitlement.statusMessage ?: state.cloudSync.statusMessage
     LaunchedEffect(activeMessage) {
@@ -84,6 +91,7 @@ fun PaceBandRootScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .semantics { testTagsAsResourceId = true },
     ) {
         Scaffold(
@@ -109,17 +117,24 @@ fun PaceBandRootScreen(
                         copyToClipboard(context, "PaceBand CSV", csv)
                         viewModel.postMessage("Copied formula-safe CSV splits to clipboard.")
                     },
+                    onRequestDeletePlan = { showDeleteConfirm = true },
                     modifier = Modifier.fillMaxSize().padding(innerPadding),
                 )
             }
         }
 
-        ActiveDialogsAndSheets(
-            state = state,
-            viewModel = viewModel,
-            context = context,
-            activity = activity,
-        )
+        ActiveDialogsAndSheets(state, viewModel, context, activity)
+
+        if (showDeleteConfirm && state.activePlan != null) {
+            DeletePlanConfirmDialog(
+                planName = state.activePlan.name,
+                onConfirm = {
+                    showDeleteConfirm = false
+                    viewModel.deleteActivePlan()
+                },
+                onDismiss = { showDeleteConfirm = false },
+            )
+        }
     }
 }
 
@@ -128,6 +143,7 @@ private fun WorkspaceBody(
     state: PaceBandUiState,
     viewModel: PaceBandViewModel,
     onCopyCsv: () -> Unit,
+    onRequestDeletePlan: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -151,11 +167,10 @@ private fun WorkspaceBody(
         )
 
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val isExpanded = maxWidth >= 600.dp
-            if (isExpanded) {
-                ExpandedSplitWorkspace(state, viewModel, onCopyCsv)
+            if (maxWidth >= 600.dp) {
+                ExpandedSplitWorkspace(state, viewModel, onCopyCsv, onRequestDeletePlan)
             } else {
-                CompactTimelineWorkspace(state, viewModel, onCopyCsv)
+                CompactTimelineWorkspace(state, viewModel, onCopyCsv, onRequestDeletePlan)
             }
         }
     }
@@ -166,13 +181,17 @@ private fun ExpandedSplitWorkspace(
     state: PaceBandUiState,
     viewModel: PaceBandViewModel,
     onCopyCsv: () -> Unit,
+    onRequestDeletePlan: () -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxSize(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(
-            modifier = Modifier.weight(1f).fillMaxHeight(),
+            modifier = Modifier
+                .weight(0.95f)
+                .fillMaxHeight()
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             SplitCurveRibbonCard(
@@ -184,30 +203,23 @@ private fun ExpandedSplitWorkspace(
                 useMetric = state.preferences.useMetric,
                 onHandlesChanged = viewModel::updateSplitHandles,
             )
-            SplitsPane(
-                plan = state.activePlan,
-                splitSummary = state.splitSummary,
-                fuelSummary = state.fuelSummary,
-                useMetric = state.preferences.useMetric,
-                onSelectPreset = viewModel::applyDistancePreset,
-                onSelectStrategy = viewModel::applySplitStrategyPreset,
-                onAdjustTargetTime = viewModel::updateTargetTime,
-            )
         }
         Column(
-            modifier = Modifier.weight(1f).fillMaxHeight(),
+            modifier = Modifier.weight(1.05f).fillMaxHeight(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             PaneSwitcherBar(
                 activePane = state.activePane,
-                panes = listOf(WorkspacePane.FUEL, WorkspacePane.VDOT, WorkspacePane.AI),
+                panes = WorkspacePane.entries,
                 onSelectPane = viewModel::selectPane,
             )
             ActivePaneContent(
-                pane = if (state.activePane == WorkspacePane.SPLITS) WorkspacePane.FUEL else state.activePane,
+                pane = state.activePane,
                 state = state,
                 viewModel = viewModel,
                 onCopyCsv = onCopyCsv,
+                onRequestDeletePlan = onRequestDeletePlan,
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -218,6 +230,7 @@ private fun CompactTimelineWorkspace(
     state: PaceBandUiState,
     viewModel: PaceBandViewModel,
     onCopyCsv: () -> Unit,
+    onRequestDeletePlan: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -244,6 +257,7 @@ private fun CompactTimelineWorkspace(
             state = state,
             viewModel = viewModel,
             onCopyCsv = onCopyCsv,
+            onRequestDeletePlan = onRequestDeletePlan,
             modifier = Modifier.weight(1f),
         )
     }
@@ -255,17 +269,20 @@ private fun ActivePaneContent(
     state: PaceBandUiState,
     viewModel: PaceBandViewModel,
     onCopyCsv: () -> Unit,
+    onRequestDeletePlan: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (pane) {
         WorkspacePane.SPLITS -> SplitsPane(
             plan = state.activePlan,
+            canDelete = state.plans.size > 1,
             splitSummary = state.splitSummary,
             fuelSummary = state.fuelSummary,
             useMetric = state.preferences.useMetric,
             onSelectPreset = viewModel::applyDistancePreset,
             onSelectStrategy = viewModel::applySplitStrategyPreset,
             onAdjustTargetTime = viewModel::updateTargetTime,
+            onDeletePlan = onRequestDeletePlan,
             modifier = modifier,
         )
         WorkspacePane.FUEL -> FuelPane(
@@ -318,48 +335,47 @@ private fun SwissTopHeaderRail(
             .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.small)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small)
             .padding(horizontal = 10.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = "PACEBAND",
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        FilledTonalButton(
+            onClick = onToggleUnit,
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("unit_toggle_button"),
+            contentPadding = PaddingValues(horizontal = 10.dp),
         ) {
-            FilledTonalButton(
-                onClick = onToggleUnit,
-                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 40.dp).testTag("unit_toggle_button"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
-            ) {
-                Text(if (useMetric) "KM" else "MI", style = MaterialTheme.typography.labelLarge)
-            }
-            FilledTonalButton(
-                onClick = onOpenPaywall,
-                modifier = Modifier.sizeIn(minWidth = 54.dp, minHeight = 40.dp).testTag("tier_badge_button"),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
-            ) {
-                Text(
-                    text = if (isPro) "PRO" else "FREE",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (isPro) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            IconButton(
-                onClick = onOpenExport,
-                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("header_export_button"),
-            ) {
-                Icon(Icons.Outlined.Print, contentDescription = "Export and print wrist pace-band")
-            }
-            IconButton(
-                onClick = onOpenSettings,
-                modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("header_settings_button"),
-            ) {
-                Icon(Icons.Outlined.Settings, contentDescription = "Settings and cloud sync")
-            }
+            Text(if (useMetric) "KM" else "MI", style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        }
+        FilledTonalButton(
+            onClick = onOpenPaywall,
+            modifier = Modifier.sizeIn(minWidth = 54.dp, minHeight = 48.dp).testTag("tier_badge_button"),
+            contentPadding = PaddingValues(horizontal = 10.dp),
+        ) {
+            Text(
+                text = if (isPro) "PRO" else "FREE",
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                color = if (isPro) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        IconButton(
+            onClick = onOpenExport,
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("header_export_button"),
+        ) {
+            Icon(Icons.Outlined.Print, contentDescription = "Export and print wrist pace-band")
+        }
+        IconButton(
+            onClick = onOpenSettings,
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("header_settings_button"),
+        ) {
+            Icon(Icons.Outlined.Settings, contentDescription = "Settings and cloud sync")
         }
     }
 }
@@ -388,12 +404,11 @@ private fun PlanSelectorStrip(
         }
         FilledTonalButton(
             onClick = onNewPlan,
-            modifier = Modifier.sizeIn(minHeight = 40.dp).testTag("new_plan_button"),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
+            modifier = Modifier.sizeIn(minHeight = 48.dp).testTag("new_plan_button"),
+            contentPadding = PaddingValues(horizontal = 10.dp),
         ) {
             Icon(Icons.Outlined.Add, contentDescription = "Create new race plan")
-            Spacer(modifier = Modifier.height(0.dp))
-            Text("Plan", style = MaterialTheme.typography.labelLarge)
+            Text("Plan", style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
 }
@@ -419,6 +434,27 @@ private fun PaneSwitcherBar(
             )
         }
     }
+}
+
+@Composable
+private fun DeletePlanConfirmDialog(
+    planName: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete Race Plan?") },
+        text = { Text("Remove \"$planName\" and its split/fuel checkpoints from this device?") },
+        confirmButton = {
+            TextButton(onClick = onConfirm, modifier = Modifier.testTag("confirm_delete_plan_button")) {
+                Text("Delete")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        },
+    )
 }
 
 @Composable
@@ -495,6 +531,7 @@ private fun ActiveDialogsAndSheets(
             onImportJson = viewModel::importBackupJson,
             onToggleProPreview = viewModel::setProPreviewEnabled,
             isProPreviewEnabled = state.entitlement.isProPreviewEnabled,
+            onReportMessage = viewModel::postMessage,
             onDismiss = { viewModel.setShowSettingsSheet(false) },
         )
     }

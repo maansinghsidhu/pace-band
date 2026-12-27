@@ -1,0 +1,30 @@
+appId: com.northfield.paceband
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "split_curve_canvas"
+    timeout: 10000
+- tapOn:
+    id: "handle_start_slower"
+- tapOn:
+    id: "handle_finish_faster"
+- tapOn:
+    id: "goal_plus_1m"
+- tapOn:
+    id: "unit_toggle_button"
+- tapOn:
+    id: "unit_toggle_button"
+- takeScreenshot: "03-negative-split-ribbon"
+- tapOn:
+    id: "pane_tab_fuel"
+- extendedWaitUntil:
+    visible:
+      id: "fuel_totals_summary"
+    timeout: 5000
+- tapOn:
+    id: "fuel_carbs_plus"
+- tapOn:
+    id: "fuel_copy_csv_button"
+- takeScreenshot: "04-fuel-timeline"
