@@ -25,6 +25,8 @@ spotless {
                     "ktlint_standard_multiline-expression-wrapping" to "disabled",
                     "ktlint_standard_argument-list-wrapping" to "disabled",
                     "ktlint_standard_parameter-list-wrapping" to "disabled",
+                    "ktlint_standard_trailing-comma-on-call-site" to "disabled",
+                    "ktlint_standard_trailing-comma-on-declaration-site" to "disabled",
                     "ktlint_standard_max-line-length" to "120",
                     "ktlint_standard_no-wildcard-imports" to "disabled",
                 ),
